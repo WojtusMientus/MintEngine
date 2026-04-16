@@ -1,0 +1,14 @@
+﻿#pragma once
+
+#include "Core/Aliases/Containers.h"
+#include "Core/Aliases/Memory.h"
+#include "Core/Aliases/Types.h"
+
+#include "Core/Containers/Array.h"
+#include "Core/Delegates/Delegates.h"
+
+#include "Core/Utilities/Log.h"
+#include "Core/Utilities/CoreMacros.h"
+#include "Core/Utilities/Time.h"
+
+#include "Core/Interfaces/Lifecycle.h"
