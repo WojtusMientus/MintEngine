@@ -1,6 +1,12 @@
 ﻿
 #include "Core/Engine/MintEngine.h"
 #include "Core/Window.h"
+#include "../../../Include/Core/Assets/Shaders/Management/ShaderManager.h"
+#include "../../../Include/Core/Assets/Shaders/Management/ShaderRegistry.h"
+#include "../../../Include/Core/Assets/Textures/Management/TextureManager.h"
+#include "../../../Include/Core/Assets/Textures/Management/TextureRegistry.h"
+#include "Core/Assets/Models/Management/ModelManager.h"
+#include "Core/Assets/Models/Management/ModelRegistry.h"
 #include "Core/Editor/EditorUIManager.h"
 #include "Core/Input/InputManager.h"
 #include "Core/Renderer/TestRenderer.h"
@@ -32,18 +38,32 @@ namespace Mint::Core
         Time::Init();
 
         m_Window = std::make_unique<Window>();
-        CHECK(m_Window.get() != nullptr);
+
+        m_ShaderRegistry = std::make_unique<ShaderRegistry>();
+        m_ShaderManager = std::make_unique<ShaderManager>();
+
+        m_TextureRegistry = std::make_unique<TextureRegistry>();
+        m_TextureManager = std::make_unique<TextureManager>();
+
+        m_ModelRegistry = std::make_unique<ModelRegistry>();
+        m_ModelManager = std::make_unique<ModelManager>();
 
         m_EditorUIManager = std::make_unique<EditorUIManager>();
-        CHECK(m_EditorUIManager.get() != nullptr);
-
         m_Renderer = std::make_unique<TestRenderer>();
-        CHECK(m_Renderer.get() != nullptr);
-
         m_InputManager = std::make_unique<InputManager>();
-        CHECK(m_InputManager.get() != nullptr);
+
+        MT_LOG_INFO_RAW("---------------- INIT ----------------");
 
         m_Window->Init();
+
+        m_ShaderRegistry->Init();
+        m_ShaderManager->Init();
+
+        m_TextureRegistry->Init();
+        m_TextureManager->Init();
+
+        m_ModelRegistry->Init();
+        m_ModelManager->Init();
 
         m_EditorUIManager->Init();
         m_Renderer->Init();
@@ -52,7 +72,18 @@ namespace Mint::Core
 
     void MintEngine::PostInit()
     {
+        MT_LOG_INFO_RAW("---------------- POST INIT ----------------");
+
         m_Window->PostInit();
+
+        m_ShaderRegistry->PostInit();
+        m_ShaderManager->PostInit();
+
+        m_TextureRegistry->PostInit();
+        m_TextureManager->PostInit();
+
+        m_ModelRegistry->PostInit();
+        m_ModelManager->PostInit();
 
         m_EditorUIManager->PostInit();
         m_Renderer->PostInit();
@@ -81,9 +112,20 @@ namespace Mint::Core
 
     void MintEngine::Shutdown()
     {
+        MT_LOG_INFO_RAW("---------------- SHUTDOWN ----------------");
+
         m_InputManager->Shutdown();
         m_Renderer->Shutdown();
         m_EditorUIManager->Shutdown();
+
+        m_ModelManager->Shutdown();
+        m_ModelRegistry->Shutdown();
+
+        m_TextureManager->Shutdown();
+        m_TextureRegistry->Shutdown();
+
+        m_ShaderManager->Shutdown();
+        m_ShaderRegistry->Shutdown();
 
         m_Window->Shutdown();
     }

@@ -22,6 +22,8 @@ namespace Mint::Core
     using float32 = float;
     using float64 = double;
 
+    using uchar = unsigned char;
+
     using String = std::string;
 
     using Vector2 = glm::vec2;

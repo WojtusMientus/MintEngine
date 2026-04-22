@@ -52,5 +52,10 @@ target_include_directories(MintEngine PUBLIC
 target_include_directories(MintEngine PRIVATE
         ${CMAKE_SOURCE_DIR}/Dependencies/stbi)
 
+#ASSIMP
+target_include_directories(MintEngine PUBLIC
+        ${CMAKE_SOURCE_DIR}/Dependencies/assimp/include)
+target_link_directories(MintEngine PUBLIC
+        ${CMAKE_SOURCE_DIR}/Dependencies/assimp/lib)
 
-target_link_libraries(MintEngine PUBLIC glfw3 glad imgui)
+target_link_libraries(MintEngine PUBLIC glfw3 glad imgui assimp-vc143-mtd zlibstaticd)

@@ -1,10 +1,16 @@
 ﻿
 #include "Core/Renderer/TestRenderer.h"
+#include "Core/Renderer/Vertex.h"
+#include "Core/Assets/Shaders/Management/ShaderHandle.h"
+#include "Core/Assets/Shaders/Management/ShaderManager.h"
+#include "Core/Assets/Textures/Management/TextureHandle.h"
+#include "Core/Assets/Textures/Management/TextureManager.h"
 #include "Core/Camera/Camera.h"
-#include "Core/Renderer/IndexBuffer.h"
-#include "Core/Renderer/Shader.h"
-#include "Core/Renderer/VertexArray.h"
-#include "Core/Renderer/VertexBuffer.h"
+#include "Core/Assets/Shaders/Shader.h"
+#include "Core/Assets/Textures/Texture2D.h"
+#include "Core/Assets/Models/Management/ModelHandle.h"
+#include "Core/Assets/Models/Management/ModelManager.h"
+#include "Core/Renderer/Material/Material.h"
 #include "glad/glad.h"
 
 
@@ -20,49 +26,38 @@ namespace Mint::Core
 
     void TestRenderer::Init()
     {
+        Renderer::Init();
+
         m_MainCamera = std::make_shared<Camera>();
         m_MainCamera->Init();
+    }
 
-        m_VertexArray = std::make_shared<VertexArray>();
-        m_VertexBuffer = std::make_shared<VertexBuffer>();
-        m_IndexBuffer = std::make_shared<IndexBuffer>();
+    void TestRenderer::PostInit()
+    {
+        m_Shader = ShaderManager::GetShader(ShaderHandle::Default);
+        m_TestModel = ModelManager::GetModel(ModelHandle::Capsule);
 
-        TArray<float32> VertexPositions = {
-            -0.5f, -0.5f, 0.0f,
-            0.5f, -0.5f, 0.0f,
-            0.5f,  0.5f, 0.0f,
-            -0.5f,  0.5f, 0.0f,
-        };
-
-        TArray<uint32> VertexIndices = {
-            0, 1, 2,
-            0, 2, 3,
-        };
-
-        m_VertexArray->InitBuffer();
-        m_VertexBuffer->InitBuffer(&VertexPositions[0], VertexPositions.Num());
-        m_IndexBuffer->InitBuffer(&VertexIndices[0], VertexIndices.Num());
-
-        m_VertexArray->BindBuffers(m_VertexBuffer, m_IndexBuffer);
-
-        std::string FragmentShaderSource = std::string(ENGINE_ROOT) + "/DefaultAssets/Shaders/BaseFragmentShader.frag";
-        std::string VertexShaderSource = std::string(ENGINE_ROOT) + "/DefaultAssets/Shaders/BaseVertexShader.vert";
-
-        m_Shader = std::make_shared<Shader>();
-        m_Shader->InitShader(VertexShaderSource.c_str(), FragmentShaderSource.c_str());
+        m_TestMaterial = std::make_unique<Material>();
+        m_TestMaterial->Init(ShaderHandle::Default);
+        m_TestMaterial->SetTextureProperty(Names::ShaderProperties::SpecularTextureName, TextureHandle::DefaultSpecular);
     }
 
     void TestRenderer::Update()
     {
-        SubmitRender(m_VertexArray, m_Shader);
+        SubmitRender(m_TestModel, m_Shader);
     }
 
-    void TestRenderer::SubmitRender(const TSharedPtr<VertexArray>& InVertexArrayToDraw,
-        const TSharedPtr<Shader>& InShaderToUse)
+    void TestRenderer::SubmitRender(const Model* InModelToDraw, Shader* InShaderToUse)
     {
-        InVertexArrayToDraw->Bind();
         InShaderToUse->Use();
         InShaderToUse->SetUniformMatrix4f("u_ViewProjectionMat", m_MainCamera->GetViewProjectionMatrix());
-        glDrawElements(GL_TRIANGLES, InVertexArrayToDraw->GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+        m_TestMaterial->Bind();
+
+        for (int32 Index = 0; Index < m_TestModel->GetMeshCount(); Index++)
+        {
+            const Mesh* CurrentMesh = m_TestModel->GetMeshAt(Index);
+            CurrentMesh->BindMesh();
+            glDrawElements(GL_TRIANGLES, CurrentMesh->GetIndexCount(), GL_UNSIGNED_INT, nullptr);
+        }
     }
 }

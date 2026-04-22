@@ -1,8 +1,6 @@
 ﻿
 #include "Core/Renderer/Renderer.h"
 #include "Core/Window.h"
-#include "Core/Renderer/Shader.h"
-#include "Core/Renderer/VertexArray.h"
 #include "glad/glad.h"
 
 
@@ -18,6 +16,7 @@ namespace Mint::Core
 
     void Renderer::Init()
     {
+        glEnable(GL_DEPTH_TEST);
     }
 
     void Renderer::PostInit()
@@ -37,8 +36,7 @@ namespace Mint::Core
     {
     }
 
-    void Renderer::SubmitRender(const TSharedPtr<VertexArray>& InVertexArrayToDraw,
-        const TSharedPtr<Shader>& InShaderToUse)
+    void Renderer::SubmitRender(const Model* InModelToDraw, Shader* InShaderToUse)
     {
     }
 

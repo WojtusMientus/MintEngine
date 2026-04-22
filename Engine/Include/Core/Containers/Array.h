@@ -13,8 +13,36 @@ namespace Mint::Core
     {
         public:
 
+            using iterator = std::vector<T>::iterator;
+            using const_iterator = std::vector<T>::const_iterator;
+
             TArray() = default;
             TArray(std::initializer_list<T> InList): m_InternalVector(InList) {}
+            TArray(const TArray<T>& InOtherArray)
+            {
+                m_InternalVector = InOtherArray.m_InternalVector;
+            }
+            TArray(TArray<T>&& InOtherArray) noexcept
+                { m_InternalVector = std::move(InOtherArray.m_InternalVector); }
+
+
+            TArray<T>& operator=(const TArray<T>& InOtherArray)
+            {
+                if (this != &InOtherArray)
+                {
+                    m_InternalVector = std::move(InOtherArray.m_InternalVector);
+                }
+                return *this;
+            }
+
+            TArray<T>& operator=(TArray<T>&& InOtherArray) noexcept
+            {
+                if (this != &InOtherArray)
+                {
+                    m_InternalVector = std::move(InOtherArray.m_InternalVector);
+                }
+                return *this;
+            }
 
 
             NO_DISCARD constexpr T& Back() noexcept
@@ -82,7 +110,6 @@ namespace Mint::Core
                 m_InternalVector.push_back(InElement);
             }
 
-
             constexpr void Add(T&& InElement)
             {
                 m_InternalVector.push_back(std::forward<T>(InElement));
@@ -93,6 +120,8 @@ namespace Mint::Core
             {
                 m_InternalVector.emplace_back(std::forward<Args>(InArgs)...);
             }
+
+
 
             constexpr std::vector<T>::iterator begin() noexcept
             {

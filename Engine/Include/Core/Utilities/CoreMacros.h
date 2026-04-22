@@ -29,9 +29,29 @@
         DEBUG_BREAK();\
     }
 
+#define ASSERT_MESSAGE(Expression, ...)\
+    if (!(Expression))\
+    {\
+        MT_LOG_ERROR_RAW(__VA_ARGS__);\
+        DEBUG_BREAK();\
+    }
+
 #define ASSERT_RETURN(Expression)\
     if (!(Expression))\
     {\
         DEBUG_BREAK();\
         return;\
     }
+
+#define ASSERT_MESSAGE_RETURN(Expression, ...)\
+    if (!(Expression))\
+    {\
+        MT_LOG_ERROR_RAW(__VA_ARGS__);\
+        DEBUG_BREAK();\
+        return;\
+    }
+
+
+#ifndef ENGINE_ROOT
+    #define ENGINE_ROOT "" // For IDE errors - defined in Cmake
+#endif

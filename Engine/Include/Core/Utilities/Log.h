@@ -1,11 +1,15 @@
 ﻿#pragma once
 
+#include "Constants.h"
 #include "Core/Aliases/Memory.h"
 #include "spdlog/spdlog.h"
 
 
 #define DEFINE_LOG_CATEGORY(CategoryName) \
     const char* GetLogCategory() const { return #CategoryName; }
+
+#define DEFINE_VIRTUAL_LOG_CATEGORY(CategoryName) \
+    virtual const char* GetLogCategory() const { return #CategoryName; }
 
 #define DEFINE_LOG_CATEGORY_OVERRIDE(CategoryName) \
     const char* GetLogCategory() const override { return #CategoryName; }
@@ -41,6 +45,20 @@ namespace Mint::Core
                 return static_cast<spdlog::level::level_enum>(InSeverity);
             }
 
+            template<typename... Args>
+            static void Write(LogSeverity InSeverity, const char* InCategory,
+                fmt::format_string<Args...> InFormat, Args&&... InArgs)
+            {
+                GetConsoleLogger()->log(LogSeverityToSpdlogLevel(InSeverity), "[{}] {}", InCategory,
+                    fmt::format(InFormat, std::forward<Args>(InArgs)...));
+            }
+
+            template<typename... Args>
+            static void WriteRaw(LogSeverity InSeverity, fmt::format_string<Args...> InFormat, Args&&... InArgs)
+            {
+                GetConsoleLogger()->log(LogSeverityToSpdlogLevel(InSeverity), InFormat, std::forward<Args>(InArgs)...);
+            }
+
         private:
             static TSharedPtr<spdlog::logger> s_ConsoleLogger;
 
@@ -48,25 +66,25 @@ namespace Mint::Core
 }
 
 
-#define MT_LOG(Severity, ...) \
-    Mint::Core::Log::GetConsoleLogger()->log( \
-    Mint::Core::Log::LogSeverityToSpdlogLevel(Mint::Core::LogSeverity::Severity), \
-    "[{}] {}", \
+#define MT_LOG(Severity, Format, ...) \
+    Mint::Core::Log::Write( \
+    Mint::Core::LogSeverity::Severity, \
     GetLogCategory(), \
-    fmt::format(__VA_ARGS__));
+    Format, \
+    ##__VA_ARGS__)
 
-#define MT_LOG_STATIC(Severity, ...) \
-    Mint::Core::Log::GetConsoleLogger()->log( \
-    Mint::Core::Log::LogSeverityToSpdlogLevel(Mint::Core::LogSeverity::Severity), \
-    "[{}] {}", \
+#define MT_LOG_STATIC(Severity, Format, ...) \
+    Mint::Core::Log::Write( \
+    Mint::Core::LogSeverity::Severity, \
     GetStaticLogCategory(), \
-    fmt::format(__VA_ARGS__));
+    Format, \
+    ##__VA_ARGS__)
 
-#define MT_LOG_RAW(Severity, ...) \
-    Mint::Core::Log::GetConsoleLogger()->log( \
-    Mint::Core::Log::LogSeverityToSpdlogLevel(Mint::Core::LogSeverity::Severity), \
-    "{}", \
-    fmt::format(__VA_ARGS__));
+#define MT_LOG_RAW(Severity, Format, ...) \
+    Mint::Core::Log::WriteRaw( \
+    Mint::Core::LogSeverity::Severity, \
+    Format, \
+    ##__VA_ARGS__)
 
 #define MT_LOG_INFO(...) MT_LOG(Info, __VA_ARGS__)
 #define MT_LOG_INFO_RAW(...) MT_LOG_RAW(Info, __VA_ARGS__)

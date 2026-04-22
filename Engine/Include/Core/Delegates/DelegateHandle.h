@@ -8,7 +8,6 @@ namespace Mint::Core
 {
     struct DelegateHandle
     {
-
         static constexpr uint32 InvalidDelegateHandleID = 0;
         static constexpr uint32 StartingValidDelegateHandleID = 1;
 

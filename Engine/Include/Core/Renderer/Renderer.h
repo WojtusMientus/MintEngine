@@ -6,11 +6,9 @@
 
 namespace Mint::Core
 {
+    class Model;
     class Camera;
-    class VertexBuffer;
     class Shader;
-    class VertexArray;
-    class IndexBuffer;
 
     class Renderer: public ISubsystem<Renderer>
     {
@@ -26,7 +24,7 @@ namespace Mint::Core
             void Update() override;
             void Shutdown() override;
 
-            virtual void SubmitRender(const TSharedPtr<VertexArray>& InVertexArrayToDraw, const TSharedPtr<Shader>& InShaderToUse);
+            virtual void SubmitRender(const Model* InModelToDraw, Shader* InShaderToUse);
             void SetClearColor(const Vector4& InClearColor);
 
         private:

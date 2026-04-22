@@ -10,10 +10,6 @@ namespace Mint::Core
     {
     }
 
-    Window::~Window()
-    {
-    }
-
     void Window::SetVsync(bool InVsync)
     {
         m_WindowProperties.bVsync = InVsync;
@@ -32,8 +28,9 @@ namespace Mint::Core
 
         CreateGLFWWindow();
 
-        m_RenderingContext = std::make_unique<RenderingContext>(m_MainWindow);
-        m_RenderingContext->Init();
+        glfwMakeContextCurrent(m_MainWindow);
+        const int32 InitializationSuccessGLAD = gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+        CHECK_MESSAGE(InitializationSuccessGLAD != GLFW_FALSE, "{}", "Could not initialize GLAD!");
 
         SetInitialWindowPosition();
 
@@ -51,7 +48,7 @@ namespace Mint::Core
 
     void Window::PostUpdate()
     {
-        m_RenderingContext->SwapBuffers();
+        glfwSwapBuffers(m_MainWindow);
     }
 
     void Window::Shutdown()

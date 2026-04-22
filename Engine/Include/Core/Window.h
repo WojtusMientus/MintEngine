@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "RenderingContext.h"
 #include "Core/Utilities/Core.h"
 
 struct GLFWwindow;
@@ -41,7 +40,7 @@ namespace Mint::Core
             DEFINE_MULTICAST_DELEGATE_TWO_PARAMS(OnMousePosition, float64 /* PositionX */, float64 /* PositionY */);
 
             Window(const WindowProperties& InWindowProperties = WindowProperties());
-            ~Window();
+            ~Window() = default;
 
             void Init() override;
             void Update() override;
@@ -88,7 +87,5 @@ namespace Mint::Core
             GLFWwindow* m_MainWindow = nullptr;
             GLFWmonitor* m_MainMonitor = nullptr;
             WindowProperties m_WindowProperties;
-
-            TUniquePtr<RenderingContext> m_RenderingContext = nullptr;
     };
 }

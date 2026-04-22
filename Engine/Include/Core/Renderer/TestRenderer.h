@@ -1,11 +1,16 @@
 ﻿#pragma once
 
 #include "Core/Renderer/Renderer.h"
+#include "Core/Renderer/Material/Material.h"
 #include "Core/Utilities/Core.h"
 
 
 namespace Mint::Core
 {
+    class Material;
+    class Model;
+    class Texture;
+    class Texture2D;
     class Camera;
     class VertexBuffer;
     class Shader;
@@ -21,17 +26,16 @@ namespace Mint::Core
             ~TestRenderer() override;
 
             void Init() override;
+            void PostInit() override;
             void Update() override;
 
-            void SubmitRender(const TSharedPtr<VertexArray>& InVertexArrayToDraw, const TSharedPtr<Shader>& InShaderToUse) override;
+            void SubmitRender(const Model* InModelToDraw, Shader* InShaderToUse) override;
 
         private:
 
-            TSharedPtr<VertexBuffer> m_VertexBuffer;
-            TSharedPtr<IndexBuffer> m_IndexBuffer;
-            TSharedPtr<VertexArray> m_VertexArray;
-
-            TSharedPtr<Shader> m_Shader;
+            Shader* m_Shader;
+            Model* m_TestModel;
+            TUniquePtr<Material> m_TestMaterial;
 
             Vector4 m_ClearColor = Vector4(0.1f, 0.1f, 0.1f, 1.0f);
 
