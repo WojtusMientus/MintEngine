@@ -21,6 +21,16 @@ namespace Mint::Core
         }
     }
 
+    TextureHandle TextureManager::ResolveTextureHandle(const TextureHandle& InTextureHandle)
+    {
+        if (!Get().m_LoadedTextures.contains(InTextureHandle.GetID()))
+        {
+            return TextureHandle::DefaultAlbedo;
+        }
+
+        return InTextureHandle;
+    }
+
     void TextureManager::EnsureTextureLoaded(const TextureHandle& InTextureHandle)
     {
         if (!IsLoaded(InTextureHandle))
@@ -30,9 +40,12 @@ namespace Mint::Core
         }
     }
 
-    Texture* TextureManager::GetTexture(const TextureHandle &InTextureHandle)
+    Texture* TextureManager::GetTexture(const TextureHandle& InTextureHandle)
     {
-        return Get().m_LoadedTextures[InTextureHandle.GetID()].get();
+        auto FoundTexture = Get().m_LoadedTextures.find(InTextureHandle.GetID());
+        CHECK_MESSAGE(FoundTexture != Get().m_LoadedTextures.end() && FoundTexture->second != nullptr, "Couldn't find Texture!");
+
+        return FoundTexture->second.get();
     }
 
     bool TextureManager::IsLoaded(const TextureHandle& InTextureHandle)

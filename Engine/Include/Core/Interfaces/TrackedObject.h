@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Core/Aliases/Memory.h"
+#include "Core/Utilities/CoreMacros.h"
 
 
 namespace Mint::Core
@@ -8,13 +9,16 @@ namespace Mint::Core
     class ITrackedObject
     {
         public:
-            ITrackedObject(): m_bIsAlive(std::make_shared<bool>(true)) {}
-            virtual ~ITrackedObject() { *m_bIsAlive = false; }
-
-            TWeakPtr<bool> GetWeakPtr() { return m_bIsAlive; }
+            ITrackedObject(): m_LifetimeFlag(std::make_shared<bool>(true)) {}
+            virtual ~ITrackedObject() = default;
 
         private:
 
-            TSharedPtr<bool> m_bIsAlive;
+            NO_DISCARD TWeakPtr<bool> GetWeakPtr() const { return m_LifetimeFlag; }
+
+            TSharedPtr<bool> m_LifetimeFlag;
+
+            template<typename T>
+            friend class TWeakObjectPtr;
     };
 }

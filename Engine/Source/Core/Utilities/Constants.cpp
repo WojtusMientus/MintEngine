@@ -6,6 +6,9 @@ namespace Mint::Core
     const char* Paths::Shaders::Default::Vertex = ENGINE_ROOT "/DefaultAssets/Shaders/Default/Vertex.glsl";
     const char* Paths::Shaders::Default::Fragment = ENGINE_ROOT "/DefaultAssets/Shaders/Default/Fragment.glsl";
 
+    const char* Paths::Shaders::Unlit::Vertex = ENGINE_ROOT "/DefaultAssets/Shaders/Unlit/Vertex.glsl";
+    const char* Paths::Shaders::Unlit::Fragment = ENGINE_ROOT "/DefaultAssets/Shaders/Unlit/Fragment.glsl";
+
     const char* Paths::Shaders::Debug::Normal::Vertex = ENGINE_ROOT "/DefaultAssets/Shaders/Debug/Normal/Vertex.glsl";
     const char* Paths::Shaders::Debug::Normal::Fragment = ENGINE_ROOT "/DefaultAssets/Shaders/Debug/Normal/Fragment.glsl";
 
@@ -22,7 +25,12 @@ namespace Mint::Core
     const char* Paths::Models::Cylinder = ENGINE_ROOT "/DefaultAssets/Models/Default/Cylinder.obj";
 
 
+    const char* Names::ShaderProperties::BaseColor = "BaseColor";
+
     const char* Names::ShaderProperties::DiffuseTextureName = "DiffuseTexture";
     const char* Names::ShaderProperties::SpecularTextureName = "SpecularTexture";
+
+    const char* Names::ShaderProperties::WorldMatrix = "u_ModelMatrix";
+    const char* Names::ShaderProperties::ViewProjectionMatrix = "u_ViewProjectionMatrix";
 
 }

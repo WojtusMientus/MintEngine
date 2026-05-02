@@ -20,6 +20,7 @@ namespace Mint::Core
 
             void PostInit() override;
 
+            static ModelHandle ResolveModelHandle(const ModelHandle& InModelHandle);
             static void EnsureModelLoaded(const ModelHandle& InModelHandle);
             static Model* GetModel(const ModelHandle& InModelHandle);
 

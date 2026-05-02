@@ -3,7 +3,6 @@
 #include <functional>
 #include "DelegateBinding.h"
 #include "DelegateHandle.h"
-#include "Core/Utilities/Log.h"
 #include "Core/Containers/Array.h"
 #include "Core/Aliases/Memory.h"
 
@@ -13,7 +12,6 @@ namespace Mint::Core
     template<typename ...Args>
     class TDelegate
     {
-
         public:
 
             TDelegate(): m_DebugName(nullptr), m_InternalDelegateBinding(nullptr) {};
@@ -22,10 +20,7 @@ namespace Mint::Core
             DelegateHandle BindStatic(std::function<void(Args...)> InFunctionToBind)
             {
                 static_assert(InFunctionToBind != nullptr, "Cannot bind nullptr function!");
-
                 m_InternalDelegateBinding = std::make_unique<StaticDelegateBinding<Args...>>(InFunctionToBind);
-                CHECK(m_InternalDelegateBinding.get() != nullptr);
-
                 return m_InternalDelegateBinding->GetHandle();
             }
 
@@ -33,11 +28,8 @@ namespace Mint::Core
             DelegateHandle BindShared(TSharedPtr<Object> CallerObject, void(Object::*InFunctionToBind)(Args...))
             {
                 static_assert(InFunctionToBind != nullptr, "Cannot bind nullptr function!");
-
                 m_InternalDelegateBinding = std::make_unique<SharedDelegateBinding<Object, Args...>>
                     (CallerObject, InFunctionToBind);
-                CHECK(m_InternalDelegateBinding.get() != nullptr);
-
                 return m_InternalDelegateBinding->GetHandle();
             }
 
@@ -46,11 +38,8 @@ namespace Mint::Core
             {
                 static_assert(std::is_base_of_v<ITrackedObject, Object>,
                     "BindRaw required Objects to derive from ITracked!");
-
                 m_InternalDelegateBinding = std::make_unique<RawDelegateBinding<Object, Args...>>
                     (CallerObject, InFunctionToBind);
-                CHECK(m_InternalDelegateBinding.get() != nullptr);
-
                 return m_InternalDelegateBinding->GetHandle();
             }
 
@@ -63,11 +52,6 @@ namespace Mint::Core
             {
                 if (m_InternalDelegateBinding.get())
                 {
-                    // if (m_DebugName && IsBound())
-                    // {
-                    //     MT_LOG_RAW(Info, "[Delegate] {} fired", m_DebugName);
-                    // }
-
                     m_InternalDelegateBinding->ExecuteIfBound(InArgs...);
                 }
             }
@@ -133,11 +117,6 @@ namespace Mint::Core
 
             void Broadcast(Args... InArgs)
             {
-                // if (m_DebugName && IsBound())
-                // {
-                //     MT_LOG_RAW(Info, "[Delegate] {} fired", m_DebugName);
-                // }
-
                 for (int i = 0; i < m_InternalDelegateBindings.Num(); i++)
                 {
                     m_InternalDelegateBindings[i]->ExecuteIfBound(InArgs...);

@@ -6,6 +6,37 @@
 
 namespace Mint::Core
 {
+    enum class InputLayer : uint8
+    {
+        Runtime,
+        Editor
+    };
+
+    struct InputBindingHandle
+    {
+        public:
+            InputBindingHandle() = default;
+            ~InputBindingHandle() = default;
+
+            InputBindingHandle(const DelegateHandle& InDelegateHandle, InputLayer InLayer):
+                m_DelegateInputHandle(InDelegateHandle), m_InputLayer(InLayer) {}
+
+            InputBindingHandle(const InputBindingHandle& InOtherInputBinding)
+            {
+                m_DelegateInputHandle = InOtherInputBinding.m_DelegateInputHandle;
+                m_InputLayer = InOtherInputBinding.m_InputLayer;
+            }
+
+            NO_DISCARD const DelegateHandle& GetDelegateHandle() const { return m_DelegateInputHandle; }
+            NO_DISCARD InputLayer GetInputLayer() const { return m_InputLayer; }
+
+            NO_DISCARD bool IsValid() const { return m_DelegateInputHandle.IsValid(); }
+
+        private:
+
+            DelegateHandle m_DelegateInputHandle;
+            InputLayer m_InputLayer = InputLayer::Runtime;
+    };
 
     class IInputBinding
     {
@@ -18,19 +49,21 @@ namespace Mint::Core
 
             virtual void BroadcastInput(const KeyboardInputData& InKeyboardInputData,
                 const MouseInputData& InMouseInputData) = 0;
+
+            virtual void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) = 0;
     };
 
     class KeyboardBinding: public IInputBinding
     {
 
         public:
-            KeyboardBinding() = delete;
+            KeyboardBinding() = default;
 
             template<typename Object>
-            KeyboardBinding(KeyBinding InKeyBinding, Object* InObject, void(Object::*InFunctionToBind)())
-                : m_KeyBinding(InKeyBinding)
+            DelegateHandle AddBinding(KeyBinding InKeyBinding, Object* InObject, void(Object::*InFunctionToBind)())
             {
-                OnKeyInputBinding.BindRaw(InObject, InFunctionToBind);
+                m_KeyBinding = InKeyBinding;
+                return OnKeyInputBinding.BindRaw(InObject, InFunctionToBind);
             }
 
             bool MatchesInput(const KeyboardInputData& InKeyboardInputData,
@@ -45,6 +78,11 @@ namespace Mint::Core
                 OnKeyInputBinding.ExecuteIfBound();
             }
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) override
+            {
+                OnKeyInputBinding.Remove(InDelegateHandleToRemove);
+            }
+
         private:
 
             KeyBinding m_KeyBinding;
@@ -55,13 +93,13 @@ namespace Mint::Core
     {
 
         public:
-            MouseButtonBinding() = delete;
+            MouseButtonBinding() = default;
 
             template<typename Object>
-            MouseButtonBinding(MouseBinding InKeyBinding, Object* InObject, void(Object::*InFunctionToBind)())
-                : m_MouseBinding(InKeyBinding)
+            DelegateHandle AddBinding(MouseBinding InKeyBinding, Object* InObject, void(Object::*InFunctionToBind)())
             {
-                OnMouseInputBinding.BindRaw(InObject, InFunctionToBind);
+                m_MouseBinding = InKeyBinding;
+                return OnMouseInputBinding.BindRaw(InObject, InFunctionToBind);
             }
 
             bool MatchesInput(const KeyboardInputData& InKeyboardInputData,
@@ -76,6 +114,11 @@ namespace Mint::Core
                 OnMouseInputBinding.ExecuteIfBound();
             }
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) override
+            {
+                OnMouseInputBinding.Remove(InDelegateHandleToRemove);
+            }
+
         private:
 
             MouseBinding m_MouseBinding;
@@ -87,12 +130,12 @@ namespace Mint::Core
     {
 
         public:
-            MouseScrollBinding() = delete;
+            MouseScrollBinding() = default;
 
             template<typename Object>
-            MouseScrollBinding(Object* InObject, void(Object::*InFunctionToBind)(Vector2 /* MouseScrollOffset */))
+            DelegateHandle AddBinding(Object* InObject, void(Object::*InFunctionToBind)(const Vector2& /* MouseScrollOffset */))
             {
-                OnMouseScrollInputBinding.BindRaw(InObject, InFunctionToBind);
+                return OnMouseScrollInputBinding.BindRaw(InObject, InFunctionToBind);
             }
 
             bool MatchesInput(const KeyboardInputData& InKeyboardInputData,
@@ -107,21 +150,26 @@ namespace Mint::Core
                 OnMouseScrollInputBinding.ExecuteIfBound(InMouseInputData.GetScrollDelta());
             }
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) override
+            {
+                OnMouseScrollInputBinding.Remove(InDelegateHandleToRemove);
+            }
+
         private:
 
-            DEFINE_DELEGATE_ONE_PARAM(OnMouseScrollInputBinding, Vector2 /* MouseScrollOffset */);
+            DEFINE_DELEGATE_ONE_PARAM(OnMouseScrollInputBinding, const Vector2& /* MouseScrollOffset */);
     };
 
     class MouseMoveBinding: public IInputBinding
     {
 
         public:
-            MouseMoveBinding() = delete;
+            MouseMoveBinding() = default;
 
             template<typename Object>
-            MouseMoveBinding(Object* InObject, void(Object::*InFunctionToBind)(Vector2 /* MouseMoveOffset */))
+            DelegateHandle AddBinding(Object* InObject, void(Object::*InFunctionToBind)(const Vector2& /* MouseMoveOffset */))
             {
-                OnMouseMoveInputBinding.BindRaw(InObject, InFunctionToBind);
+                return OnMouseMoveInputBinding.BindRaw(InObject, InFunctionToBind);
             }
 
             bool MatchesInput(const KeyboardInputData& InKeyboardInputData,
@@ -136,9 +184,15 @@ namespace Mint::Core
                 OnMouseMoveInputBinding.ExecuteIfBound(InMouseInputData.GetMoveDelta());
             }
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) override
+            {
+                OnMouseMoveInputBinding.Remove(InDelegateHandleToRemove);
+            }
+
+
         private:
 
-            DEFINE_DELEGATE_ONE_PARAM(OnMouseMoveInputBinding, Vector2 /* MouseMoveOffset */);
+            DEFINE_DELEGATE_ONE_PARAM(OnMouseMoveInputBinding, const Vector2& /* MouseMoveOffset */);
     };
 
 
@@ -146,12 +200,12 @@ namespace Mint::Core
     {
 
         public:
-            MousePositionBinding() = delete;
+            MousePositionBinding() = default;
 
             template<typename Object>
-            MousePositionBinding(Object* InObject, void(Object::*InFunctionToBind)(Vector2 /* MousePosition */))
+            DelegateHandle AddBinding(Object* InObject, void(Object::*InFunctionToBind)(const Vector2& /* MousePosition */))
             {
-                OnMousePositionInputBinding.BindRaw(InObject, InFunctionToBind);
+                return OnMousePositionInputBinding.BindRaw(InObject, InFunctionToBind);
             }
 
             bool MatchesInput(const KeyboardInputData& InKeyboardInputData,
@@ -166,9 +220,14 @@ namespace Mint::Core
                 OnMousePositionInputBinding.ExecuteIfBound(InMouseInputData.GetPosition());
             }
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove) override
+            {
+                OnMousePositionInputBinding.Remove(InDelegateHandleToRemove);
+            }
+
         private:
 
-            DEFINE_DELEGATE_ONE_PARAM(OnMousePositionInputBinding, Vector2 /* MousePosition */);
+            DEFINE_DELEGATE_ONE_PARAM(OnMousePositionInputBinding, const Vector2& /* MousePosition */);
     };
 }
 

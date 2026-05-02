@@ -11,99 +11,108 @@ namespace Mint::Core
 {
     class InputContext;
 
-    enum class InputLayer : uint8
-    {
-        Runtime,
-        Editor,
-        EditorAndRuntime
-    };
-
-
     class InputManager: public ISubsystem<InputManager>
     {
         DEFINE_LOG_CATEGORY_OVERRIDE(InputManager);
 
         public:
-            InputManager();
-            ~InputManager() override;
+            InputManager() = default;
+            ~InputManager() override = default;
 
             void Init() override;
             void PostInit() override;
             void PreUpdate() override;
-            void Update() override;
+            void Update(float32 InDeltaTime) override;
             void Shutdown() override;
 
             template<typename Object>
-            void BindOnKeyEvent(KeyBinding InBinding, InputLayer InInputLayer,
+            InputBindingHandle BindOnKeyEvent(KeyBinding InBinding, InputLayer InInputLayer,
                 Object* InBindingObject, void(Object::*InFunctionToBind)());
 
             template<typename Object>
-            void BindOnMouseKeyEvent(MouseBinding InBinding, InputLayer InInputLayer,
+            InputBindingHandle BindOnMouseKeyEvent(MouseBinding InBinding, InputLayer InInputLayer,
                 Object* InBindingObject, void(Object::*InFunctionToBind)());
 
             template<typename Object>
-            void BindOnMouseScrollEvent(InputLayer InInputLayer, Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* ScrollOffset */));
+            InputBindingHandle BindOnMouseScrollEvent(InputLayer InInputLayer, Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* ScrollOffset */));
 
             template<typename Object>
-            void BindOnMousePositionChangedEvent(InputLayer InInputLayer, Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* Position */));
+            InputBindingHandle BindOnMousePositionChangedEvent(InputLayer InInputLayer, Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* Position */));
 
             template<typename Object>
-            void BindOnMouseMovementEvent(InputLayer InInputLayer, Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* MoveOffset */));
+            InputBindingHandle BindOnMouseMovementEvent(InputLayer InInputLayer, Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* MoveOffset */));
 
+            void RemoveBinding(const InputBindingHandle& InInputHandle);
 
         private:
 
             void BindCallbacks();
+
+            InputContext& GetInputContext(InputLayer InInputLayer);
 
             void OnKeyEventInternal(int32 InKey, int32 InScanCode, int32 InAction, int32 InMods);
             void OnMouseButtonEventInternal(int32 InMouseKey, int32 InAction, int32 InMods);
             void OnMouseScrollEventInternal(float64 InOffsetX, float64 InOffsetY);
             void OnMousePositionEventInternal(float64 InPositionX, float64 InPositionY);
 
+
             void DispatchEvents();
 
+            void ClearRuntimeContext();
 
+            InputContext* m_CurrentInputContext;
             TUniquePtr<InputContext> m_EditorInputContext;
+            TUniquePtr<InputContext> m_RuntimeInputContext;
 
             KeyboardInputData m_KeyboardInputData = KeyboardInputData();
             MouseInputData m_MouseInputData = MouseInputData();
     };
 
     template<typename Object>
-    void InputManager::BindOnKeyEvent(KeyBinding InBinding, InputLayer InInputLayer, Object* InBindingObject,
+    InputBindingHandle InputManager::BindOnKeyEvent(KeyBinding InBinding, InputLayer InInputLayer, Object* InBindingObject,
         void(Object::*InFunctionToBind)())
     {
-        m_EditorInputContext->AddKeyBinding(InBinding, InBindingObject, InFunctionToBind);
+        InputContext& CorrectInputContext = GetInputContext(InInputLayer);
+        DelegateHandle InputDelegateHandle = CorrectInputContext.AddKeyBinding(InBinding, InBindingObject, InFunctionToBind);
+        return InputBindingHandle(InputDelegateHandle, InInputLayer);
     }
 
     template<typename Object>
-    void InputManager::BindOnMouseKeyEvent(MouseBinding InBinding, InputLayer InInputLayer, Object *InBindingObject,
+    InputBindingHandle InputManager::BindOnMouseKeyEvent(MouseBinding InBinding, InputLayer InInputLayer, Object *InBindingObject,
         void(Object::*InFunctionToBind)())
     {
-        m_EditorInputContext->AddMouseKeyBinding(InBinding, InBindingObject, InFunctionToBind);
+        InputContext& CorrectInputContext = GetInputContext(InInputLayer);
+        DelegateHandle InputDelegateHandle = CorrectInputContext.AddMouseKeyBinding(InBinding, InBindingObject, InFunctionToBind);
+        return InputBindingHandle(InputDelegateHandle, InInputLayer);
     }
 
     template<typename Object>
-    void InputManager::BindOnMouseScrollEvent(InputLayer InInputLayer, Object *InBindingObject,
-        void(Object::*InFunctionToBind)(Vector2))
+    InputBindingHandle InputManager::BindOnMouseScrollEvent(InputLayer InInputLayer, Object *InBindingObject,
+        void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_EditorInputContext->AddMouseScrollBinding(InBindingObject, InFunctionToBind);
+        InputContext& CorrectInputContext = GetInputContext(InInputLayer);
+        DelegateHandle InputDelegateHandle = CorrectInputContext.AddMouseScrollBinding(InBindingObject, InFunctionToBind);
+        return InputBindingHandle(InputDelegateHandle, InInputLayer);
     }
 
     template<typename Object>
-    void InputManager::BindOnMousePositionChangedEvent(InputLayer InInputLayer, Object *InBindingObject,
-        void(Object::*InFunctionToBind)(Vector2))
+    InputBindingHandle InputManager::BindOnMousePositionChangedEvent(InputLayer InInputLayer, Object *InBindingObject,
+        void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_EditorInputContext->AddMousePositionBinding(InBindingObject, InFunctionToBind);
+        InputContext& CorrectInputContext = GetInputContext(InInputLayer);
+        DelegateHandle InputDelegateHandle = CorrectInputContext.AddMousePositionBinding(InBindingObject, InFunctionToBind);
+        return InputBindingHandle(InputDelegateHandle, InInputLayer);
     }
 
     template<typename Object>
-    void InputManager::BindOnMouseMovementEvent(InputLayer InInputLayer, Object *InBindingObject,
-        void(Object::*InFunctionToBind)(Vector2))
+    InputBindingHandle InputManager::BindOnMouseMovementEvent(InputLayer InInputLayer, Object *InBindingObject,
+        void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_EditorInputContext->AddMouseMoveBinding(InBindingObject, InFunctionToBind);
+        InputContext& CorrectInputContext = GetInputContext(InInputLayer);
+        DelegateHandle InputDelegateHandle = CorrectInputContext.AddMouseMoveBinding(InBindingObject, InFunctionToBind);
+        return InputBindingHandle(InputDelegateHandle, InInputLayer);
     }
 }

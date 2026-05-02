@@ -6,6 +6,8 @@
 
 namespace Mint::Core
 {
+    class CameraManager;
+    class SceneManager;
     class ModelManager;
     class ModelRegistry;
     class TextureManager;
@@ -29,7 +31,7 @@ namespace Mint::Core
 
             void Init() override;
             void PostInit() override;
-            void Update() override;
+            void Update(float32 InDeltaTime) override;
             void Shutdown() override;
 
             NO_DISCARD FORCEINLINE Window& GetWindow() const { return *m_Window; }
@@ -38,6 +40,8 @@ namespace Mint::Core
 
             void BindCallbacks();
             void OnEngineWindowClose();
+
+            void InitializeTestScene();
 
             bool bIsRunning = true;
             TUniquePtr<Window> m_Window = nullptr;
@@ -51,9 +55,12 @@ namespace Mint::Core
             TUniquePtr<ModelRegistry> m_ModelRegistry = nullptr;
             TUniquePtr<ModelManager> m_ModelManager = nullptr;
 
-            TUniquePtr<EditorUIManager> m_EditorUIManager = nullptr;
             TUniquePtr<Renderer> m_Renderer = nullptr;
+            TUniquePtr<CameraManager> m_CameraManager = nullptr;
             TUniquePtr<InputManager> m_InputManager = nullptr;
 
+            TUniquePtr<SceneManager> m_SceneManager = nullptr;
+
+            TUniquePtr<EditorUIManager> m_EditorUIManager = nullptr;
     };
 }

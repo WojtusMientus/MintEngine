@@ -22,6 +22,16 @@ namespace Mint::Core
         }
     }
 
+    ShaderHandle ShaderManager::ResolveShaderHandle(const ShaderHandle& InShaderHandle)
+    {
+        if (!Get().m_LoadedShaders.contains(InShaderHandle.GetID()))
+        {
+            return ShaderHandle::Default;
+        }
+
+        return InShaderHandle;
+    }
+
     void ShaderManager::EnsureShaderLoaded(const ShaderHandle &InShaderHandle)
     {
         if (!IsLoaded(InShaderHandle))
@@ -33,7 +43,10 @@ namespace Mint::Core
 
     Shader* ShaderManager::GetShader(const ShaderHandle& InShaderHandle)
     {
-        return Get().m_LoadedShaders[InShaderHandle.GetID()].get();
+        auto FoundModel = Get().m_LoadedShaders.find(InShaderHandle.GetID());
+        CHECK_MESSAGE(FoundModel != Get().m_LoadedShaders.end() && FoundModel->second != nullptr, "Couldn't find Shader!");
+
+        return FoundModel->second.get();
     }
 
     bool ShaderManager::IsLoaded(const ShaderHandle &InShaderHandle)

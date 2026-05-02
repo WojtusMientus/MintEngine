@@ -15,6 +15,6 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE virtual uint32 GetWidth() = 0;
             NO_DISCARD FORCEINLINE virtual uint32 GetHeight() = 0;
 
-            virtual void Bind(uint32 InTextureSlot) = 0;
+            virtual void Bind(uint32 InTextureSlot) const = 0;
     };
 }

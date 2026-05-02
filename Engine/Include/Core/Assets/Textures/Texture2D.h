@@ -33,7 +33,7 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE uint32 GetWidth() override { return m_Width; }
             NO_DISCARD FORCEINLINE uint32 GetHeight() override { return m_Height; }
 
-            void Bind(uint32 InTextureSlot) override;
+            void Bind(uint32 InTextureSlot) const override;
 
         private:
 

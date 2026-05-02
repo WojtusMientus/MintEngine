@@ -32,6 +32,7 @@ namespace Mint::Core
         TArray<ShaderPropertyTypeMetaData> Properties;
 
         static ShaderMetaData Default;
+        static ShaderMetaData Unlit;
         static ShaderMetaData Normal;
         static ShaderMetaData UV;
     };
@@ -44,14 +45,28 @@ namespace Mint::Core
         Paths::Shaders::Default::Fragment,
         AssetLoadContext::Engine,
         {
+            {Names::ShaderProperties::BaseColor, ShaderPropertyType::Vec4},
             {Names::ShaderProperties::DiffuseTextureName, ShaderPropertyType::Texture},
             {Names::ShaderProperties::SpecularTextureName, ShaderPropertyType::Texture}
         }
     };
 
-    inline ShaderMetaData ShaderMetaData::Normal = {
+    inline ShaderMetaData ShaderMetaData::Unlit = {
 
         2,
+        "Unlit",
+        Paths::Shaders::Unlit::Vertex,
+        Paths::Shaders::Unlit::Fragment,
+        AssetLoadContext::Engine,
+        {
+                {Names::ShaderProperties::BaseColor, ShaderPropertyType::Vec4},
+                {Names::ShaderProperties::DiffuseTextureName, ShaderPropertyType::Texture},
+        }
+    };
+
+    inline ShaderMetaData ShaderMetaData::Normal = {
+
+        3,
         "Normal",
         Paths::Shaders::Debug::Normal::Vertex,
         Paths::Shaders::Debug::Normal::Fragment,
@@ -61,11 +76,11 @@ namespace Mint::Core
 
     inline ShaderMetaData ShaderMetaData::UV = {
 
-        3,
+        4,
         "UV",
         Paths::Shaders::Debug::UV::Vertex,
         Paths::Shaders::Debug::UV::Fragment,
         AssetLoadContext::Engine,
-        {}
+{}
     };
 }

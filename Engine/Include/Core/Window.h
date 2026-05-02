@@ -39,11 +39,13 @@ namespace Mint::Core
             DEFINE_MULTICAST_DELEGATE_TWO_PARAMS(OnMouseScrollEvent, float64 /* OffsetX */, float64 /* OffsetY */);
             DEFINE_MULTICAST_DELEGATE_TWO_PARAMS(OnMousePosition, float64 /* PositionX */, float64 /* PositionY */);
 
+            DEFINE_MULTICAST_DELEGATE_ONE_PARAM(OnCursorVisibility, bool /* IsVisible */);
+
             Window(const WindowProperties& InWindowProperties = WindowProperties());
             ~Window() = default;
 
             void Init() override;
-            void Update() override;
+            void Update(float32 InDeltaTime) override;
             void PostUpdate() override;
             void Shutdown() override;
 
@@ -58,6 +60,8 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE bool IsVsync() const
                 { return m_WindowProperties.bVsync; }
             void SetVsync(bool InVsync);
+
+            void SetCursorEnabled(bool InEnabled);
 
             void RequestInitialInputPoll();
 
@@ -83,9 +87,14 @@ namespace Mint::Core
             static void OnScrollCallback(GLFWwindow* InWindow, float64 InOffsetX, float64 InOffsetY);
             static void OnCursorPositionCallback(GLFWwindow* InWindow, float64 InPositionX, float64 InPositionY);
 
+            void EnableCursor();
+            void DisableCursor();
+
 
             GLFWwindow* m_MainWindow = nullptr;
             GLFWmonitor* m_MainMonitor = nullptr;
+
             WindowProperties m_WindowProperties;
+            bool m_IsCursorEnabled = true;
     };
 }

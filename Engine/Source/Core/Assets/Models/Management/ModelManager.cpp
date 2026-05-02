@@ -21,6 +21,16 @@ namespace Mint::Core
         }
     }
 
+    ModelHandle ModelManager::ResolveModelHandle(const ModelHandle &InModelHandle)
+    {
+        if (!Get().m_LoadedModels.contains(InModelHandle.GetID()))
+        {
+            return ModelHandle::Cube;
+        }
+
+        return InModelHandle;
+    }
+
     void ModelManager::EnsureModelLoaded(const ModelHandle& InModelHandle)
     {
         if (!IsLoaded(InModelHandle))
@@ -30,9 +40,12 @@ namespace Mint::Core
         }
     }
 
-    Model* ModelManager::GetModel(const ModelHandle &InModelHandle)
+    Model* ModelManager::GetModel(const ModelHandle& InModelHandle)
     {
-        return Get().m_LoadedModels[InModelHandle.GetID()].get();
+        auto FoundModel = Get().m_LoadedModels.find(InModelHandle.GetID());
+        CHECK_MESSAGE(FoundModel != Get().m_LoadedModels.end() && FoundModel->second != nullptr, "Couldn't find Model!");
+
+        return FoundModel->second.get();
     }
 
     bool ModelManager::IsLoaded(const ModelHandle& InModelHandle)

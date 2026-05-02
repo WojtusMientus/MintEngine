@@ -115,12 +115,16 @@ namespace Mint::Core
                 m_InternalVector.push_back(std::forward<T>(InElement));
             }
 
+            constexpr void Add(const TArray<T>& InOtherArray)
+            {
+                m_InternalVector.insert(end(), InOtherArray.begin(),InOtherArray.end());
+            }
+
             template<typename... Args>
             constexpr void EmplaceBack(Args&&... InArgs)
             {
                 m_InternalVector.emplace_back(std::forward<Args>(InArgs)...);
             }
-
 
 
             constexpr std::vector<T>::iterator begin() noexcept

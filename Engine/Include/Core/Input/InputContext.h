@@ -18,26 +18,27 @@ namespace Mint::Core
             ~InputContext() = default;
 
             template<typename Object>
-            void AddKeyBinding(KeyBinding InBinding, Object *InBindingObject,
+            DelegateHandle AddKeyBinding(KeyBinding InBinding, Object *InBindingObject,
                 void(Object::*InFunctionToBind)());
 
             template<typename Object>
-            void AddMouseKeyBinding(MouseBinding InBinding, Object *InBindingObject,
+            DelegateHandle AddMouseKeyBinding(MouseBinding InBinding, Object *InBindingObject,
                 void(Object::*InFunctionToBind)());
 
             template<typename Object>
-            void AddMouseScrollBinding(Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* ScrollOffset */));
+            DelegateHandle AddMouseScrollBinding(Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* ScrollOffset */));
 
             template<typename Object>
-            void AddMouseMoveBinding(Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* MoveOffset */));
+            DelegateHandle AddMouseMoveBinding(Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* MoveOffset */));
 
             template<typename Object>
-            void AddMousePositionBinding(Object* InBindingObject,
-                void(Object::*InFunctionToBind)(Vector2 /* Position */));
+            DelegateHandle AddMousePositionBinding(Object* InBindingObject,
+                void(Object::*InFunctionToBind)(const Vector2& /* Position */));
 
 
+            void RemoveBinding(const DelegateHandle& InDelegateHandleToRemove);
             void ClearBindings();
             void DispatchInput(const KeyboardInputData& InKeyboardInputData, const MouseInputData& InMouseInputData);
 
@@ -47,39 +48,54 @@ namespace Mint::Core
     };
 
     template<typename Object>
-    void InputContext::AddKeyBinding(KeyBinding InBinding, Object* InBindingObject,
+    DelegateHandle InputContext::AddKeyBinding(KeyBinding InBinding, Object* InBindingObject,
         void(Object::*InFunctionToBind)())
     {
-        m_InputBindings.EmplaceBack(std::make_unique<KeyboardBinding>(InBinding, InBindingObject, InFunctionToBind));
-        CHECK(m_InputBindings.Back().get() != nullptr);
+        TUniquePtr<KeyboardBinding> NewKeyboardBinding = std::make_unique<KeyboardBinding>();
+        DelegateHandle CreatedBindingHandle = NewKeyboardBinding->AddBinding(InBinding, InBindingObject, InFunctionToBind);
+        m_InputBindings.Add(std::move(NewKeyboardBinding));
+
+        return CreatedBindingHandle;
     }
 
     template<typename Object>
-    void InputContext::AddMouseKeyBinding(MouseBinding InBinding, Object *InBindingObject,
+    DelegateHandle InputContext::AddMouseKeyBinding(MouseBinding InBinding, Object *InBindingObject,
         void(Object::*InFunctionToBind)())
     {
-        m_InputBindings.EmplaceBack(std::make_unique<MouseButtonBinding>(InBinding, InBindingObject, InFunctionToBind));
-        CHECK(m_InputBindings.Back().get() != nullptr);
+        TUniquePtr<MouseButtonBinding> NewKeyboardBinding = std::make_unique<MouseButtonBinding>();
+        DelegateHandle CreatedBindingHandle = NewKeyboardBinding->AddBinding(InBinding, InBindingObject, InFunctionToBind);
+        m_InputBindings.Add(std::move(NewKeyboardBinding));
+
+        return CreatedBindingHandle;
     }
 
     template<typename Object>
-    void InputContext::AddMouseScrollBinding(Object* InBindingObject, void(Object::*InFunctionToBind)(Vector2))
+    DelegateHandle InputContext::AddMouseScrollBinding(Object* InBindingObject, void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_InputBindings.EmplaceBack(std::make_unique<MouseScrollBinding>(InBindingObject, InFunctionToBind));
-        CHECK(m_InputBindings.Back().get() != nullptr);
+        TUniquePtr<MouseScrollBinding> NewKeyboardBinding = std::make_unique<MouseScrollBinding>();
+        DelegateHandle CreatedBindingHandle = NewKeyboardBinding->AddBinding(InBindingObject, InFunctionToBind);
+        m_InputBindings.Add(std::move(NewKeyboardBinding));
+
+        return CreatedBindingHandle;
     }
 
     template<typename Object>
-    void InputContext::AddMouseMoveBinding(Object* InBindingObject, void(Object::*InFunctionToBind)(Vector2))
+    DelegateHandle InputContext::AddMouseMoveBinding(Object* InBindingObject, void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_InputBindings.EmplaceBack(std::make_unique<MouseMoveBinding>(InBindingObject, InFunctionToBind));
-        CHECK(m_InputBindings.Back().get() != nullptr);
+        TUniquePtr<MouseMoveBinding> NewKeyboardBinding = std::make_unique<MouseMoveBinding>();
+        DelegateHandle CreatedBindingHandle = NewKeyboardBinding->AddBinding(InBindingObject, InFunctionToBind);
+        m_InputBindings.Add(std::move(NewKeyboardBinding));
+
+        return CreatedBindingHandle;
     }
 
     template<typename Object>
-    void InputContext::AddMousePositionBinding(Object *InBindingObject, void(Object::*InFunctionToBind)(Vector2))
+    DelegateHandle InputContext::AddMousePositionBinding(Object *InBindingObject, void(Object::*InFunctionToBind)(const Vector2&))
     {
-        m_InputBindings.EmplaceBack(std::make_unique<MousePositionBinding>(InBindingObject, InFunctionToBind));
-        CHECK(m_InputBindings.Back().get() != nullptr);
+        TUniquePtr<MousePositionBinding> NewKeyboardBinding = std::make_unique<MousePositionBinding>();
+        DelegateHandle CreatedBindingHandle = NewKeyboardBinding->AddBinding(InBindingObject, InFunctionToBind);
+        m_InputBindings.Add(std::move(NewKeyboardBinding));
+
+        return CreatedBindingHandle;
     }
 }

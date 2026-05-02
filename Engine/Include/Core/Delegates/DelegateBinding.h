@@ -3,7 +3,7 @@
 #include "DelegateHandle.h"
 #include <functional>
 #include "Core/Aliases/Memory.h"
-#include "Core/Interfaces/TrackedObject.h"
+#include "Core/Utilities/WeakObjectPtr.h"
 
 
 namespace Mint::Core
@@ -15,7 +15,7 @@ namespace Mint::Core
 
             IDelegateBinding()
             {
-                m_InternalDelegateHandle.Bind();
+                m_InternalDelegateHandle = DelegateHandle::CreateHandle();
             }
 
             virtual ~IDelegateBinding() = default;
@@ -94,29 +94,27 @@ namespace Mint::Core
 
             RawDelegateBinding() = delete;
             RawDelegateBinding(Object* InObjectCaller, void(Object::*InFunctionToCall)(Args...)):
-                IDelegateBinding<Args...>(),
-                m_ObjectPointer(InObjectCaller), m_BoundDelegateFunction(InFunctionToCall)
+                IDelegateBinding<Args...>(), m_WeakObjectReference(InObjectCaller),
+                 m_BoundDelegateFunction(InFunctionToCall)
             {
-                m_bIsObjectAlive = m_ObjectPointer->GetWeakPtr();
             }
 
             bool IsValid() override
             {
-                return !m_bIsObjectAlive.expired();
+                return m_WeakObjectReference.IsValid();
             }
 
             void ExecuteIfBound(Args... InArgs) override
             {
                 if (IsValid())
                 {
-                    (m_ObjectPointer->*m_BoundDelegateFunction)(std::forward<Args>(InArgs)...);
+                    (m_WeakObjectReference.Get()->*m_BoundDelegateFunction)(std::forward<Args>(InArgs)...);
                 }
             }
 
         private:
 
-            Object* m_ObjectPointer;
-            TWeakPtr<bool> m_bIsObjectAlive;
+            TWeakObjectPtr<Object> m_WeakObjectReference;
             void(Object::*m_BoundDelegateFunction)(Args...);
     };
 }

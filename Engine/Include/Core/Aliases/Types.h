@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include "glm/glm.hpp"
+#include "glm/fwd.hpp"
 
 
 namespace Mint::Core
@@ -32,4 +33,6 @@ namespace Mint::Core
 
     using Matrix3 = glm::mat3;
     using Matrix4 = glm::mat4;
+
+    using Quat = glm::quat;
 }

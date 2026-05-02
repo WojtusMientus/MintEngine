@@ -20,6 +20,7 @@ namespace Mint::Core
 
             void PostInit() override;
 
+            static TextureHandle ResolveTextureHandle(const TextureHandle& InTextureHandle);
             static void EnsureTextureLoaded(const TextureHandle& InTextureHandle);
             static Texture* GetTexture(const TextureHandle& InTextureHandle);
 

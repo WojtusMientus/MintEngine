@@ -1,9 +1,16 @@
 ﻿#pragma once
 
-#define DEBUG_BREAK() __debugbreak()
+#define DEBUG_BREAK()\
+    if (::IsDebuggerPresent()) \
+    { \
+        __debugbreak(); \
+    }
+
 #define NO_DISCARD [[nodiscard]]
+#define FORCEINLINE __forceinline
 #define BIT(x) (1u << (x))
 
+#define INVALID_INDEX -1
 
 #define MT_ABORT() std::abort()
 

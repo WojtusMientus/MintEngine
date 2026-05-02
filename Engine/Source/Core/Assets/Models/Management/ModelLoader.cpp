@@ -10,7 +10,7 @@ namespace Mint::Core
     {
         Assimp::Importer AssimpImporter;
         const aiScene *AssimpScene = AssimpImporter.ReadFile(InModelToLoad.Path,
-        aiProcess_Triangulate | aiProcess_FlipUVs);
+        aiProcess_Triangulate);
 
         AssetUtils::HandleAssetLoadFailure(AssimpScene && AssimpScene->mRootNode,
             InModelToLoad.LoadContext, "Couldn't find model under path: {}. Error Code: {}",

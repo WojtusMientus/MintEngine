@@ -21,6 +21,7 @@ namespace Mint::Core
 
             void PostInit() override;
 
+            static ShaderHandle ResolveShaderHandle(const ShaderHandle& InShaderHandle);
             static void EnsureShaderLoaded(const ShaderHandle& InShaderHandle);
             static Shader* GetShader(const ShaderHandle& InShaderHandle);
 

@@ -34,7 +34,7 @@ namespace Mint::Core
         glGenerateMipmap(GL_TEXTURE_2D);
     }
 
-    void Texture2D::Bind(uint32 InTextureSlot)
+    void Texture2D::Bind(uint32 InTextureSlot) const
     {
         glActiveTexture(GL_TEXTURE0 + InTextureSlot);
         glBindTexture(GL_TEXTURE_2D, m_TextureID);

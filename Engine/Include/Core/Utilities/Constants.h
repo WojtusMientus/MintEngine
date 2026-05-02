@@ -14,6 +14,12 @@ namespace Mint::Core
                 static const char* Fragment;
             };
 
+            struct Unlit
+            {
+                static const char* Vertex;
+                static const char* Fragment;
+            };
+
             struct Debug
             {
                 struct Normal
@@ -44,14 +50,20 @@ namespace Mint::Core
             static const char* Capsule;
             static const char* Cylinder;
         };
+
     };
 
     struct Names
     {
         struct ShaderProperties
         {
+            static const char* BaseColor;
+
             static const char* DiffuseTextureName;
             static const char* SpecularTextureName;
+
+            static const char* WorldMatrix;
+            static const char* ViewProjectionMatrix;
         };
     };
 

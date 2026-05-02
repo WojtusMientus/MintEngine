@@ -13,23 +13,19 @@ namespace Mint::Core
 
         public:
 
-            DelegateHandle(): m_DelegateHandleID(InvalidDelegateHandleID)
-            {
-            }
+            DelegateHandle() = default;
+            DelegateHandle(const DelegateHandle& Other) { m_DelegateHandleID = Other.m_DelegateHandleID; }
 
-            DelegateHandle(const DelegateHandle& Other)
+            static DelegateHandle CreateHandle()
             {
-                m_DelegateHandleID = Other.m_DelegateHandleID;
-            }
-
-            void Bind()
-            {
-                m_DelegateHandleID = s_NextDelegateHandleID++;
+                DelegateHandle NewHandle;
+                NewHandle.m_DelegateHandleID = s_NextDelegateHandleID++;
+                return NewHandle;
             }
 
             void Clear()
             {
-                m_DelegateHandleID = 0;
+                m_DelegateHandleID = InvalidDelegateHandleID;
             }
 
             NO_DISCARD bool IsValid() const
@@ -44,7 +40,8 @@ namespace Mint::Core
 
         private:
 
-            inline static uint32 s_NextDelegateHandleID = StartingValidDelegateHandleID;
             uint32 m_DelegateHandleID;
+
+            inline static uint32 s_NextDelegateHandleID = StartingValidDelegateHandleID;
     };
 }

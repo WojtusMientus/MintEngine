@@ -118,15 +118,12 @@ namespace Mint::Core
 
             void UpdateOffsetData()
             {
-                MouseMoveDelta.Reset();
                 MouseScrollDelta.Reset();
+                MouseMoveDelta.Reset();
             }
-
 
             void UpdateCurrentKeyState(int32 InKey, int32 InGLFWAction)
-            {
-                MouseButtons[InKey].CurrentFrameState = InputUtils::GLFWActionToKeyState(InGLFWAction);
-            }
+                { MouseButtons[InKey].CurrentFrameState = InputUtils::GLFWActionToKeyState(InGLFWAction); }
 
             void UpdateCurrentMousePosition(float64 InPositionX, float64 InPositionY)
             {
@@ -135,39 +132,25 @@ namespace Mint::Core
             }
 
             void UpdateCurrentScrollOffset(float64 InOffsetX, float64 InOffsetY)
-            {
-                MouseScrollDelta.OffsetVector = Vector2(InOffsetX, InOffsetY);
-            }
+                { MouseScrollDelta.OffsetVector = Vector2(InOffsetX, InOffsetY); }
 
             NO_DISCARD FORCEINLINE bool IsButtonInState(MouseInputKey InKey, KeyState InState) const
-            {
-                return MouseButtons[static_cast<uint16>(InKey)].CurrentFrameState == InState;
-            }
+                { return MouseButtons[static_cast<uint16>(InKey)].CurrentFrameState == InState; }
 
             NO_DISCARD FORCEINLINE bool HasScrolled() const
-            {
-                return MouseScrollDelta.OffsetVector != Vector2(0.0f, 0.0f);
-            }
+                { return MouseScrollDelta.OffsetVector != Vector2(0.0f, 0.0f); }
 
             NO_DISCARD FORCEINLINE bool HasMoved() const
-            {
-                return MouseMoveDelta.OffsetVector != Vector2(0.0f, 0.0f);
-            }
+                { return MouseMoveDelta.OffsetVector != Vector2(0.0f, 0.0f); }
 
-            NO_DISCARD FORCEINLINE Vector2 GetPosition() const
-            {
-                return MousePosition.CurrentPosition;
-            }
+            NO_DISCARD FORCEINLINE const Vector2& GetPosition() const
+                { return MousePosition.CurrentPosition; }
 
-            NO_DISCARD FORCEINLINE Vector2 GetMoveDelta() const
-            {
-                return MouseMoveDelta.OffsetVector;
-            }
+            NO_DISCARD FORCEINLINE const Vector2& GetMoveDelta() const
+                { return MouseMoveDelta.OffsetVector; }
 
-            NO_DISCARD FORCEINLINE Vector2 GetScrollDelta() const
-            {
-                return MouseScrollDelta.OffsetVector;
-            }
+            NO_DISCARD FORCEINLINE const Vector2& GetScrollDelta() const
+                { return MouseScrollDelta.OffsetVector; }
 
         private:
 

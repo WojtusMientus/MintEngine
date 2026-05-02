@@ -2,23 +2,17 @@
 #include "Core/Input/InputManager.h"
 #include "Core/Engine/MintEngine.h"
 #include "Core/Window.h"
+#include "Core/Game/Object/ObjectUtils.h"
 #include "Core/Input/InputContext.h"
 
 
 namespace Mint::Core
 {
-    InputManager::InputManager(): ISubsystem<InputManager>()
-    {
-    }
-
-    InputManager::~InputManager()
-    {
-    }
-
     void InputManager::Init()
     {
         m_EditorInputContext = std::make_unique<InputContext>();
-        CHECK(m_EditorInputContext.get() != nullptr);
+        m_RuntimeInputContext = std::make_unique<InputContext>();
+        m_CurrentInputContext = m_EditorInputContext.get();
 
         MT_LOG_INFO("Init");
     }
@@ -35,13 +29,19 @@ namespace Mint::Core
         m_MouseInputData.UpdateInputBasedOnPreviousFrame();
     }
 
-    void InputManager::Update()
+    void InputManager::Update(float32 InDeltaTime)
     {
         DispatchEvents();
     }
 
     void InputManager::Shutdown()
     {
+    }
+
+    void InputManager::RemoveBinding(const InputBindingHandle& InInputHandle)
+    {
+        InputContext& CorrectInputContext = GetInputContext(InInputHandle.GetInputLayer());
+        CorrectInputContext.RemoveBinding(InInputHandle.GetDelegateHandle());
     }
 
     void InputManager::BindCallbacks()
@@ -53,6 +53,17 @@ namespace Mint::Core
         MintEngine::Get().GetWindow().OnMousePosition.BindRaw(this, &InputManager::OnMousePositionEventInternal);
 
         MintEngine::Get().GetWindow().RequestInitialInputPoll();
+    }
+
+    InputContext& InputManager::GetInputContext(InputLayer InInputLayer)
+    {
+        switch (InInputLayer)
+        {
+            case InputLayer::Runtime: return *m_RuntimeInputContext;
+            case InputLayer::Editor:  return *m_EditorInputContext;
+        }
+
+        return *m_RuntimeInputContext;
     }
 
     void InputManager::OnKeyEventInternal(int32 InKey, int32 InScanCode, int32 InAction, int32 InMods)
@@ -77,6 +88,14 @@ namespace Mint::Core
 
     void InputManager::DispatchEvents()
     {
-        m_EditorInputContext->DispatchInput(m_KeyboardInputData, m_MouseInputData);
+        if (IsValidRaw(m_CurrentInputContext))
+        {
+            m_CurrentInputContext->DispatchInput(m_KeyboardInputData, m_MouseInputData);
+        }
+    }
+
+    void InputManager::ClearRuntimeContext()
+    {
+        m_RuntimeInputContext->ClearBindings();
     }
 }

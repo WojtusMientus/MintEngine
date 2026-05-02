@@ -19,6 +19,10 @@ target_precompile_headers(MintEngine PRIVATE Include/Core/MintPCH.h)
 target_compile_definitions(MintEngine PRIVATE
         ENGINE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
 
+target_compile_definitions(MintEngine PUBLIC
+        $<$<CONFIG:Debug>:MT_DEBUG>
+        $<$<CONFIG:Release>:MT_RELEASE>
+)
 
 # GLFW
 target_include_directories(MintEngine PUBLIC

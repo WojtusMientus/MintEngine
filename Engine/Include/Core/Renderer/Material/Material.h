@@ -2,6 +2,7 @@
 
 #include "ShaderProperty.h"
 #include "Core/Assets/Shaders/Management/ShaderHandle.h"
+#include "Core/Assets/Shaders/Management/ShaderManager.h"
 #include "Core/Utilities/Core.h"
 
 
@@ -23,6 +24,8 @@ namespace Mint::Core
             void RecreateProperties();
             void ClearProperties();
 
+            void SetShaderHandle(const ShaderHandle& InShaderHandle);
+
             void SetBoolProperty(const String& InPropertyName, bool InValue);
             void SetIntProperty(const String& InPropertyName, int32 InValue);
             void SetFloatProperty(const String& InPropertyName, float32 InValue);
@@ -36,8 +39,14 @@ namespace Mint::Core
 
             void SetTextureProperty(const String& InPropertyName, const TextureHandle& InValue);
 
-            FORCEINLINE NO_DISCARD const TArray<TUniquePtr<IShaderProperty>>& GetProperties() const
-                { return m_ShaderProperties; }
+            NO_DISCARD TArray<IShaderProperty*> GetPropertiesRaw();
+
+            NO_DISCARD FORCEINLINE ShaderHandle GetShaderHandle() const
+                { return m_ShaderHandle; }
+            NO_DISCARD FORCEINLINE Shader* GetUsedShader() const
+                { return ShaderManager::GetShader(m_ShaderHandle); }
+
+
 
         private:
 
@@ -50,8 +59,7 @@ namespace Mint::Core
             template <typename PropertyClass>
             PropertyClass* FindProperty(const String& InPropertyName, ShaderPropertyType InPropertyType);
 
-            ShaderHandle m_ShaderHandle;
-            Shader* m_Shader = nullptr;
+            ShaderHandle m_ShaderHandle = ShaderHandle::Default;
             TArray<TUniquePtr<IShaderProperty>> m_ShaderProperties;
     };
 

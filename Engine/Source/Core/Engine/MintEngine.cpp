@@ -1,23 +1,23 @@
 ﻿
 #include "Core/Engine/MintEngine.h"
 #include "Core/Window.h"
-#include "../../../Include/Core/Assets/Shaders/Management/ShaderManager.h"
-#include "../../../Include/Core/Assets/Shaders/Management/ShaderRegistry.h"
-#include "../../../Include/Core/Assets/Textures/Management/TextureManager.h"
-#include "../../../Include/Core/Assets/Textures/Management/TextureRegistry.h"
+#include "Core/Assets/Shaders/Management/ShaderManager.h"
+#include "Core/Assets/Shaders/Management/ShaderRegistry.h"
+#include "Core/Assets/Textures/Management/TextureManager.h"
+#include "Core/Assets/Textures/Management/TextureRegistry.h"
 #include "Core/Assets/Models/Management/ModelManager.h"
 #include "Core/Assets/Models/Management/ModelRegistry.h"
+#include "Core/Camera/CameraManager.h"
 #include "Core/Editor/EditorUIManager.h"
 #include "Core/Input/InputManager.h"
-#include "Core/Renderer/TestRenderer.h"
+#include "Core/Game/Scene/SceneManager.h"
+#include "Core/Renderer/Renderer.h"
 
 
 namespace Mint::Core
 {
-
-    MintEngine::MintEngine(): ISubsystem<MintEngine>()
+    MintEngine::MintEngine(): ISubsystem<Mint::Core::MintEngine>()
     {
-
     }
 
     MintEngine::~MintEngine()
@@ -28,7 +28,7 @@ namespace Mint::Core
     {
         Init();
         PostInit();
-        Update();
+        Update(Time::GetDeltaTime());
         Shutdown();
     }
 
@@ -48,9 +48,13 @@ namespace Mint::Core
         m_ModelRegistry = std::make_unique<ModelRegistry>();
         m_ModelManager = std::make_unique<ModelManager>();
 
-        m_EditorUIManager = std::make_unique<EditorUIManager>();
-        m_Renderer = std::make_unique<TestRenderer>();
+        m_Renderer = std::make_unique<Renderer>();
+        m_CameraManager = std::make_unique<CameraManager>();
         m_InputManager = std::make_unique<InputManager>();
+
+        m_SceneManager = std::make_unique<SceneManager>();
+
+        m_EditorUIManager = std::make_unique<EditorUIManager>();
 
         MT_LOG_INFO_RAW("---------------- INIT ----------------");
 
@@ -65,9 +69,13 @@ namespace Mint::Core
         m_ModelRegistry->Init();
         m_ModelManager->Init();
 
-        m_EditorUIManager->Init();
         m_Renderer->Init();
+        m_CameraManager->Init();
         m_InputManager->Init();
+
+        m_SceneManager->Init();
+
+        m_EditorUIManager->Init();
     }
 
     void MintEngine::PostInit()
@@ -85,14 +93,19 @@ namespace Mint::Core
         m_ModelRegistry->PostInit();
         m_ModelManager->PostInit();
 
-        m_EditorUIManager->PostInit();
         m_Renderer->PostInit();
+        m_CameraManager->PostInit();
         m_InputManager->PostInit();
 
+        m_SceneManager->PostInit();
+
+        m_EditorUIManager->PostInit();
+
         BindCallbacks();
+        InitializeTestScene();
     }
 
-    void MintEngine::Update()
+    void MintEngine::Update(float32 InDeltaTime)
     {
         while (bIsRunning)
         {
@@ -100,11 +113,14 @@ namespace Mint::Core
 
             m_Renderer->PreUpdate();
             m_InputManager->PreUpdate();
+            m_SceneManager->PreUpdate();
 
-            m_Window->Update();
-            m_InputManager->Update();
-            m_Renderer->Update();
-            m_EditorUIManager->Update();
+            m_Window->Update(Time::GetDeltaTime());
+            m_InputManager->Update(Time::GetDeltaTime());
+            m_SceneManager->Update(Time::GetDeltaTime());
+
+            m_Renderer->Update(Time::GetDeltaTime());
+            m_EditorUIManager->Update(Time::GetDeltaTime());
 
             m_Window->PostUpdate();
         }
@@ -133,11 +149,17 @@ namespace Mint::Core
     void MintEngine::BindCallbacks()
     {
         m_Window->OnWindowClosed.BindRaw(this, &MintEngine::OnEngineWindowClose);
+        // InputManager::Get().BindOnKeyEvent( { InputKey::Escape, KeyState::Started}, InputLayer::Editor,
+        //     this,  &MintEngine::OnEngineWindowClose);
     }
 
     void MintEngine::OnEngineWindowClose()
     {
         bIsRunning = false;
+    }
+
+    void MintEngine::InitializeTestScene()
+    {
     }
 }
 

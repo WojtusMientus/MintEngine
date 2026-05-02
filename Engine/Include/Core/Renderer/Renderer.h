@@ -6,6 +6,8 @@
 
 namespace Mint::Core
 {
+    class MeshComponent;
+    class Material;
     class Model;
     class Camera;
     class Shader;
@@ -21,16 +23,22 @@ namespace Mint::Core
             void Init() override;
             void PostInit() override;
             void PreUpdate() override;
-            void Update() override;
+            void Update(float32 InDeltaTime) override;
             void Shutdown() override;
 
-            virtual void SubmitRender(const Model* InModelToDraw, Shader* InShaderToUse);
             void SetClearColor(const Vector4& InClearColor);
+
+            void RegisterMesh(MeshComponent* InMeshComponent);
+            void UnRegisterMesh(const MeshComponent* InMeshComponent);
 
         private:
 
             void Clear() const;
 
+            void RenderSubmittedSceneMeshes() const;
+
+
             Vector4 m_ClearColor = Vector4(0.1f, 0.1f, 0.1f, 1.0f);
+            TArray<TWeakObjectPtr<MeshComponent>> m_WeakSceneMeshes;
     };
 }

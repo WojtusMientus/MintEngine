@@ -92,34 +92,29 @@ namespace Mint::Core
     {
         m_TextureSlot = m_CurrentTextureSlot;
         m_CurrentTextureSlot++;
-        SetDefaultValue();
+        m_Handle = TextureHandle::DefaultAlbedo;
     }
 
-    void TextureShaderProperty::Init(const Shader *InShader)
+    void TextureShaderProperty::Init(const Shader* InShader)
     {
         IShaderProperty::Init(InShader);
+        SetDefaultValue();
     }
 
     void TextureShaderProperty::UploadProperty(const Shader* InShader)
     {
         InShader->SetUniformInt(m_UniformLocation, m_TextureSlot);
-        m_Texture->Bind(m_TextureSlot);
+        const Texture* const ResolvedTexture = TextureManager::GetTexture(m_Handle);
+        ResolvedTexture->Bind(m_TextureSlot);
     }
 
-    void TextureShaderProperty::SetPropertyValue(const TextureHandle &InHandle)
+    void TextureShaderProperty::SetPropertyValue(const TextureHandle& InHandle)
     {
-        m_Handle = InHandle;
-        m_Texture = TextureManager::GetTexture(InHandle);
-
-        if (!m_Texture)
-        {
-            SetDefaultValue();
-        }
+        m_Handle = TextureManager::ResolveTextureHandle(InHandle);
     }
 
     void TextureShaderProperty::SetDefaultValue()
     {
-        m_Handle = TextureHandle::DefaultAlbedo;
-        m_Texture = TextureManager::GetTexture(m_Handle);
+        m_Handle = TextureManager::ResolveTextureHandle(TextureHandle::DefaultAlbedo);
     }
 }

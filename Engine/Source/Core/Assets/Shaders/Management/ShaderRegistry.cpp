@@ -43,6 +43,9 @@ namespace Mint::Core
         AddShaderToRegistry(ShaderMetaData::Default);
         ShaderHandle::Default = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Default);
 
+        AddShaderToRegistry(ShaderMetaData::Unlit);
+        ShaderHandle::Unlit = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Unlit);
+
         AddShaderToRegistry(ShaderMetaData::Normal);
         ShaderHandle::Normal = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Normal);
 

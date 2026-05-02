@@ -33,8 +33,8 @@ namespace Mint::Core
             virtual void UploadProperty(const Shader* InShader) = 0;
 
             void SetPropertyName(const String& InName) { m_Name = InName; }
-            FORCEINLINE NO_DISCARD const String& GetName() const { return m_Name; }
-            FORCEINLINE NO_DISCARD ShaderPropertyType GetPropertyType() const { return m_Type; }
+            NO_DISCARD FORCEINLINE const String& GetName() const { return m_Name; }
+            NO_DISCARD FORCEINLINE ShaderPropertyType GetPropertyType() const { return m_Type; }
 
             NO_DISCARD static TArray<TUniquePtr<IShaderProperty>> CreateShaderProperties(
                 const TArray<ShaderPropertyTypeMetaData>& InShaderPropertiesMetaData);
@@ -61,8 +61,10 @@ namespace Mint::Core
             BoolShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Bool) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(bool InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE bool GetPropertyValue() const { return m_Value; }
 
         private:
             bool m_Value = false;
@@ -77,8 +79,10 @@ namespace Mint::Core
             IntShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Int) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(int32 InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE int32 GetPropertyValue() const { return m_Value; }
 
         private:
             int32 m_Value = 0;
@@ -93,8 +97,11 @@ namespace Mint::Core
             FloatShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Float) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(float32 InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE float32 GetPropertyValue() const { return m_Value; }
+
 
         private:
             float32 m_Value = 0.0f;
@@ -109,11 +116,14 @@ namespace Mint::Core
             Vector2ShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Vec2) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(const Vector2& InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE Vector2 GetPropertyValue() const { return m_Value; }
+
 
         private:
-            Vector2 m_Value = Vector2(1.0f);
+            Vector2 m_Value = Vec2::One;
     };
 
     class Vector3ShaderProperty: public IShaderProperty
@@ -125,11 +135,14 @@ namespace Mint::Core
             Vector3ShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Vec3){}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(const Vector3& InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE Vector3 GetPropertyValue() const { return m_Value; }
+
 
         private:
-            Vector3 m_Value = Vector3(0.0f);
+            Vector3 m_Value = Vec3::One;
     };
 
     class Vector4ShaderProperty: public IShaderProperty
@@ -141,11 +154,14 @@ namespace Mint::Core
             Vector4ShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Vec4) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(const Vector4& InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE Vector4 GetPropertyValue() const { return m_Value; }
+
 
         private:
-            Vector4 m_Value = Vector4(0.0f);
+            Vector4 m_Value = Vec4::One;
     };
 
     class Matrix3ShaderProperty: public IShaderProperty
@@ -157,8 +173,11 @@ namespace Mint::Core
             Matrix3ShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Mat3) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(const Matrix3& InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE Matrix3 GetPropertyValue() const { return m_Value; }
+
 
         private:
             Matrix3 m_Value = Matrix3(1.0f);
@@ -173,8 +192,11 @@ namespace Mint::Core
             Matrix4ShaderProperty(const String& InName):
                 IShaderProperty(InName, ShaderPropertyType::Mat4) {}
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
+
             void SetPropertyValue(const Matrix4& InValue) { m_Value = InValue; }
+            NO_DISCARD FORCEINLINE Matrix4 GetPropertyValue() const { return m_Value; }
+
 
         private:
             Matrix4 m_Value = Matrix4(1.0f);
@@ -190,16 +212,17 @@ namespace Mint::Core
 
             void Init(const Shader* InShader) override;
 
-            virtual void UploadProperty(const Shader* InShader) override;
+            void UploadProperty(const Shader* InShader) override;
 
             void SetPropertyValue(const TextureHandle& InHandle);
+            NO_DISCARD FORCEINLINE TextureHandle GetPropertyValue() const { return m_Handle; }
+
 
         private:
 
             void SetDefaultValue();
 
-            TextureHandle m_Handle;
-            Texture* m_Texture = nullptr;
+            TextureHandle m_Handle = TextureHandle::DefaultAlbedo;
             int32 m_TextureSlot = 0;
     };
 }

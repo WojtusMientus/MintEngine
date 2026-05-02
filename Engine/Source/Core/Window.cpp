@@ -16,6 +16,23 @@ namespace Mint::Core
         glfwSwapInterval(m_WindowProperties.bVsync ? 1 : 0);
     }
 
+    void Window::SetCursorEnabled(bool InEnabled)
+    {
+        if (m_IsCursorEnabled == InEnabled)
+        {
+            return;
+        }
+
+        m_IsCursorEnabled = InEnabled;
+
+        if (InEnabled)
+            { EnableCursor(); }
+        else
+            { DisableCursor(); }
+
+        OnCursorVisibility.Broadcast(m_IsCursorEnabled);
+    }
+
     void Window::RequestInitialInputPoll()
     {
         PollEvents();
@@ -41,7 +58,7 @@ namespace Mint::Core
         BindGLFWCallbacks();
     }
 
-    void Window::Update()
+    void Window::Update(float32 InDeltaTime)
     {
         PollEvents();
     }
@@ -184,5 +201,21 @@ namespace Mint::Core
     {
         Window& MainWindow = *(static_cast<Window*>(glfwGetWindowUserPointer(InWindow)));
         MainWindow.OnMousePosition.Broadcast(InPositionX, InPositionY);
+    }
+
+    void Window::EnableCursor()
+    {
+        glfwSetInputMode(m_MainWindow, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
+        glfwSetInputMode(m_MainWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
+
+    void Window::DisableCursor()
+    {
+        if (glfwRawMouseMotionSupported())
+        {
+            glfwSetInputMode(m_MainWindow, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+        }
+
+        glfwSetInputMode(m_MainWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     }
 }

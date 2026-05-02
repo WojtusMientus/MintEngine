@@ -8,25 +8,20 @@ namespace Mint::Core
 {
     void Material::Init(const ShaderHandle& InHandle)
     {
-        m_ShaderHandle = InHandle;
-        m_Shader = ShaderManager::GetShader(m_ShaderHandle);
-
-        if (!m_Shader)
-        {
-            m_ShaderHandle = ShaderHandle::Default;
-            m_Shader = ShaderManager::GetShader(m_ShaderHandle);
-        }
-
+        m_ShaderHandle = ShaderManager::ResolveShaderHandle(InHandle);
         RecreateProperties();
     }
 
     void Material::Bind()
     {
-        m_Shader->Use();
+        const Shader* const ResolvedShader = ShaderManager::GetShader(m_ShaderHandle);
+        ResolvedShader->Use();
 
         for (int32 Index = 0; Index < m_ShaderProperties.Num(); Index++)
         {
-            m_ShaderProperties[Index].get()->UploadProperty(m_Shader);
+            IShaderProperty* CurrentProperty = m_ShaderProperties[Index].get();
+            ASSERT_MESSAGE_RETURN(CurrentProperty != nullptr, "Null Shader Property!");
+            CurrentProperty->UploadProperty(ResolvedShader);
         }
     }
 
@@ -36,16 +31,24 @@ namespace Mint::Core
             ShaderRegistry::GetShaderPropertiesMetaData(m_ShaderHandle);
 
         m_ShaderProperties = IShaderProperty::CreateShaderProperties(ShaderPropertiesMetaDatas);
+        const Shader* const ResolvedShader = ShaderManager::GetShader(m_ShaderHandle);
 
         for (const TUniquePtr<IShaderProperty>& ShaderProperty : m_ShaderProperties)
         {
-            ShaderProperty->Init(m_Shader);
+            ShaderProperty->Init(ResolvedShader);
         }
     }
 
     void Material::ClearProperties()
     {
         m_ShaderProperties.Empty();
+    }
+
+    void Material::SetShaderHandle(const ShaderHandle& InShaderHandle)
+    {
+        m_ShaderHandle = ShaderManager::ResolveShaderHandle(InShaderHandle);
+        ClearProperties();
+        RecreateProperties();
     }
 
     void Material::SetBoolProperty(const String& InPropertyName, bool InValue)
@@ -91,5 +94,21 @@ namespace Mint::Core
     void Material::SetTextureProperty(const String& InPropertyName, const TextureHandle& InValue)
     {
         SetPropertyInternalConst<TextureShaderProperty, TextureHandle>(InPropertyName, ShaderPropertyType::Texture, InValue);
+    }
+
+    TArray<IShaderProperty*> Material::GetPropertiesRaw()
+    {
+        TArray<IShaderProperty*> Properties;
+        Properties.Reserve(m_ShaderProperties.Num());
+
+        for (const TUniquePtr<IShaderProperty>& ShaderProperty : m_ShaderProperties)
+        {
+            if (ShaderProperty.get())
+            {
+                Properties.Add(ShaderProperty.get());
+            }
+        }
+
+        return Properties;
     }
 }

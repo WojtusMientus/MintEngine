@@ -26,6 +26,7 @@ namespace Mint::Core
 
 
             static ShaderHandle Default;
+            static ShaderHandle Unlit;
             static ShaderHandle Normal;
             static ShaderHandle UV;
 
@@ -37,6 +38,7 @@ namespace Mint::Core
     };
 
     inline ShaderHandle ShaderHandle::Default = ShaderHandle(InvalidShaderHandle);
+    inline ShaderHandle ShaderHandle::Unlit = ShaderHandle(InvalidShaderHandle);
     inline ShaderHandle ShaderHandle::Normal = ShaderHandle(InvalidShaderHandle);
     inline ShaderHandle ShaderHandle::UV = ShaderHandle(InvalidShaderHandle);
 }

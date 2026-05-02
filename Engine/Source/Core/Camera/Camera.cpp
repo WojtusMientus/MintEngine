@@ -1,40 +1,76 @@
 ﻿
 #include "Core/Camera/Camera.h"
-#include "GLM/ext/matrix_transform.hpp"
-#include "GLM/ext/matrix_clip_space.hpp"
+
+#include "Core/Camera/CameraUtils.h"
+#include "Core/Math/MathUtils.h"
 
 
 namespace Mint::Core
 {
     Camera::Camera(const CameraProperties &InProperties): m_CameraProperties(InProperties)
     {
-    }
-
-    Camera::~Camera()
-    {
-    }
-
-    void Camera::Init()
-    {
-        RecalculateViewProjectionMatrix();
-        MT_LOG_INFO("Init");
-    }
-
-    void Camera::SetPosition(const Vector3 &InPosition)
-    {
-        m_Position = InPosition;
-        RecalculateViewProjectionMatrix();
+        RecalculateProjectionMatrix();
     }
 
     void Camera::SetCameraType(CameraType InCameraType)
     {
         m_CameraProperties.CameraType = InCameraType;
-        RecalculateViewProjectionMatrix();
+        RecalculateProjectionMatrix();
     }
 
-    void Camera::RecalculateViewMatrix()
+    void Camera::SetCameraFOV(float32 InFOVDegrees)
     {
-        m_ViewMatrix = glm::translate(Matrix4(1.0f), -m_Position);
+        m_CameraProperties.PerspectiveProperties.FOV = InFOVDegrees;
+        RecalculatePerspectiveProjectionMatrix();
+    }
+
+    void Camera::SetPerspectiveCameraWidth(float32 InWidth)
+    {
+        m_CameraProperties.PerspectiveProperties.Width = InWidth;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetPerspectiveCameraHeight(float32 InHeight)
+    {
+        ASSERT_RETURN(InHeight > 0.0f);
+        m_CameraProperties.PerspectiveProperties.Height = InHeight;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetOrthoCameraWidth(float32 InWidth)
+    {
+        m_CameraProperties.OrthographicProperties.Width = InWidth;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetOrthoCameraHeight(float32 InHeight)
+    {
+        m_CameraProperties.OrthographicProperties.Height = InHeight;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetCameraNearPlane(float32 InNearPlane)
+    {
+        m_CameraProperties.Near = InNearPlane;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetCameraFarPlane(float32 InFarPlane)
+    {
+        m_CameraProperties.Far = InFarPlane;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetCameraPerspectiveProperties(const PerspectiveCameraProperties& InProperties)
+    {
+        m_CameraProperties.PerspectiveProperties = InProperties;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetCameraOrthographicProperties(const OrthographicCameraProperties& InProperties)
+    {
+        m_CameraProperties.OrthographicProperties = InProperties;
+        RecalculateProjectionMatrix();
     }
 
     void Camera::RecalculateProjectionMatrix()
@@ -54,24 +90,17 @@ namespace Mint::Core
         }
     }
 
-    void Camera::RecalculateViewProjectionMatrix()
-    {
-        RecalculateViewMatrix();
-        RecalculateProjectionMatrix();
-        m_ViewProjectionMatrix = m_ProjectionMatrix * m_ViewMatrix;
-    }
-
     void Camera::RecalculatePerspectiveProjectionMatrix()
     {
-        m_ProjectionMatrix = glm::perspective(glm::radians(m_CameraProperties.PerspectiveProperties.FOV),
+        m_ProjectionMatrix = CameraUtils::GetPerspectiveProjectionMatrix(m_CameraProperties.PerspectiveProperties.FOV,
             m_CameraProperties.PerspectiveProperties.Width / m_CameraProperties.PerspectiveProperties.Height,
                     m_CameraProperties.Near, m_CameraProperties.Far);
     }
 
     void Camera::RecalculateOrthographicProjectionMatrix()
     {
-        m_ProjectionMatrix = glm::ortho(m_CameraProperties.OrthographicProperties.Left,
-            m_CameraProperties.OrthographicProperties.Right, m_CameraProperties.OrthographicProperties.Bottom,
-            m_CameraProperties.OrthographicProperties.Top, m_CameraProperties.Near, m_CameraProperties.Far);
+        m_ProjectionMatrix = CameraUtils::GetOrthographicProjectionMatrix(-m_CameraProperties.OrthographicProperties.Width / 2,
+            m_CameraProperties.OrthographicProperties.Width / 2, -m_CameraProperties.OrthographicProperties.Height / 2,
+            m_CameraProperties.OrthographicProperties.Height / 2, m_CameraProperties.Near, m_CameraProperties.Far);
     }
 }
