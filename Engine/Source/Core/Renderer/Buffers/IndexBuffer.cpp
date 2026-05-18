@@ -5,10 +5,6 @@
 
 namespace Mint::Core
 {
-    IndexBuffer::IndexBuffer()
-    {
-    }
-
     IndexBuffer::~IndexBuffer()
     {
         glDeleteBuffers(1, &m_IndexBufferID);

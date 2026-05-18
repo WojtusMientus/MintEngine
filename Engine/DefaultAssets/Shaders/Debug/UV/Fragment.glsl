@@ -2,7 +2,6 @@
 
 out vec4 FragColor;
 
-in vec3 NormalVector;
 in vec2 TexCoordinates;
 
 void main()

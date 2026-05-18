@@ -6,6 +6,9 @@
 
 namespace Mint::Core
 {
+    class SceneRegistry;
+    class EventQueue;
+    class LightManager;
     class CameraManager;
     class SceneManager;
     class ModelManager;
@@ -16,7 +19,7 @@ namespace Mint::Core
     class ShaderRegistry;
     class Renderer;
     class InputManager;
-    class EditorUIManager;
+    class EditorManager;
     class Window;
 
     class MintEngine: public ISubsystem<MintEngine>
@@ -36,12 +39,12 @@ namespace Mint::Core
 
             NO_DISCARD FORCEINLINE Window& GetWindow() const { return *m_Window; }
 
+            void CloseEngine();
+
         private:
 
             void BindCallbacks();
-            void OnEngineWindowClose();
 
-            void InitializeTestScene();
 
             bool bIsRunning = true;
             TUniquePtr<Window> m_Window = nullptr;
@@ -55,12 +58,18 @@ namespace Mint::Core
             TUniquePtr<ModelRegistry> m_ModelRegistry = nullptr;
             TUniquePtr<ModelManager> m_ModelManager = nullptr;
 
+            TUniquePtr<SceneRegistry> m_SceneRegistry = nullptr;
+
+
             TUniquePtr<Renderer> m_Renderer = nullptr;
+            TUniquePtr<LightManager> m_LightManager = nullptr;
             TUniquePtr<CameraManager> m_CameraManager = nullptr;
             TUniquePtr<InputManager> m_InputManager = nullptr;
 
             TUniquePtr<SceneManager> m_SceneManager = nullptr;
 
-            TUniquePtr<EditorUIManager> m_EditorUIManager = nullptr;
+            TUniquePtr<EventQueue> m_EventQueue = nullptr;
+
+            TUniquePtr<EditorManager> m_EditorUIManager = nullptr;
     };
 }

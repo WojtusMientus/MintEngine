@@ -20,7 +20,8 @@ namespace Mint::Core
         SceneComponent,
         MeshComponent,
         CameraComponent,
-        LightComponent,
+        DirectionalLightComponent,
+        PointLightComponent,
         RotatingComponent,
         EditorCameraMovementComponent,
     };
@@ -75,9 +76,13 @@ namespace Mint::Core
                 return StaticType(); \
             } \
             \
-            NO_DISCARD const char* GetComponentTypeName() const override  \
+            NO_DISCARD static const char* StaticTypeName()\
             { \
                 return #InComponentType; \
+            } \
+            NO_DISCARD const char* GetComponentTypeName() const override  \
+            { \
+                return StaticTypeName(); \
             } \
        private: \
             DEFINE_LOG_CATEGORY_OVERRIDE(InComponentType);

@@ -21,7 +21,7 @@ namespace Mint::Core
             = CameraProperties())
         {
             return  glm::perspective(Math::DegreesToRadians(InProperties.PerspectiveProperties.FOV),
-                InProperties.PerspectiveProperties.Width / InProperties.PerspectiveProperties.Height,
+                InProperties.PerspectiveProperties.AspectRatio.x / InProperties.PerspectiveProperties.AspectRatio.y,
                 InProperties.Near, InProperties.Far);
         }
 
@@ -29,6 +29,37 @@ namespace Mint::Core
             float32 InBottom, float32 InTop, float32 InNearPlane, float32 InFarPlane)
         {
             return  glm::ortho(InLeft, InRight, InBottom, InTop, InNearPlane, InFarPlane);
+        }
+
+        NO_DISCARD FORCEINLINE static Matrix4 GetOrthographicProjectionMatrix(float32 HalfSize, float32 InNearPlane, float32 InFarPlane)
+        {
+            return  glm::ortho(-HalfSize, HalfSize, -HalfSize, HalfSize, InNearPlane, InFarPlane);
+        }
+
+        NO_DISCARD FORCEINLINE static String TypeToString(CameraType InCameraType)
+        {
+            switch (InCameraType)
+            {
+                case CameraType::Perspective: return "Perspective";
+                case CameraType::Orthographic: return "Orthographic";
+                default: ASSERT_MESSAGE(false, "CameraUtils::TypeToString Unknown CameraType"); return "";
+            }
+        }
+
+        NO_DISCARD FORCEINLINE static CameraType CameraTypeFromString(const String& InString)
+        {
+            if (InString == "Perspective")
+            {
+                return CameraType::Perspective;
+            }
+
+            if (InString == "Orthographic")
+            {
+                return CameraType::Orthographic;
+            }
+
+            ASSERT_MESSAGE(false, "CameraUtils::CameraTypeFromString Unknown CameraType");
+            return CameraType::Perspective;
         }
     };
 }

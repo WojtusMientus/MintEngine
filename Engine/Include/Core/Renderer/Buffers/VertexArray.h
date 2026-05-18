@@ -13,7 +13,7 @@ namespace Mint::Core
         DEFINE_LOG_CATEGORY(VertexArray)
 
         public:
-            VertexArray();
+            VertexArray() = default;
             ~VertexArray();
 
             void BindBuffers(const TSharedPtr<VertexBuffer>& InVertexBuffer, const TSharedPtr<IndexBuffer>& InIndexBuffer);

@@ -24,28 +24,41 @@ namespace Mint::Core
         RecalculatePerspectiveProjectionMatrix();
     }
 
+    void Camera::SetCameraAspectRatio(const Vector2& InAspectRatio)
+    {
+        ASSERT_RETURN(InAspectRatio.y > 0.0f);
+        m_CameraProperties.PerspectiveProperties.AspectRatio = InAspectRatio;
+        RecalculateProjectionMatrix();
+    }
+
     void Camera::SetPerspectiveCameraWidth(float32 InWidth)
     {
-        m_CameraProperties.PerspectiveProperties.Width = InWidth;
+        m_CameraProperties.PerspectiveProperties.AspectRatio.x = InWidth;
         RecalculateProjectionMatrix();
     }
 
     void Camera::SetPerspectiveCameraHeight(float32 InHeight)
     {
         ASSERT_RETURN(InHeight > 0.0f);
-        m_CameraProperties.PerspectiveProperties.Height = InHeight;
+        m_CameraProperties.PerspectiveProperties.AspectRatio.y = InHeight;
+        RecalculateProjectionMatrix();
+    }
+
+    void Camera::SetOrthoCameraSize(const Vector2& InSize)
+    {
+        m_CameraProperties.OrthographicProperties.Size = InSize;
         RecalculateProjectionMatrix();
     }
 
     void Camera::SetOrthoCameraWidth(float32 InWidth)
     {
-        m_CameraProperties.OrthographicProperties.Width = InWidth;
+        m_CameraProperties.OrthographicProperties.Size.x = InWidth;
         RecalculateProjectionMatrix();
     }
 
     void Camera::SetOrthoCameraHeight(float32 InHeight)
     {
-        m_CameraProperties.OrthographicProperties.Height = InHeight;
+        m_CameraProperties.OrthographicProperties.Size.y = InHeight;
         RecalculateProjectionMatrix();
     }
 
@@ -93,14 +106,14 @@ namespace Mint::Core
     void Camera::RecalculatePerspectiveProjectionMatrix()
     {
         m_ProjectionMatrix = CameraUtils::GetPerspectiveProjectionMatrix(m_CameraProperties.PerspectiveProperties.FOV,
-            m_CameraProperties.PerspectiveProperties.Width / m_CameraProperties.PerspectiveProperties.Height,
+            m_CameraProperties.PerspectiveProperties.AspectRatio.x / m_CameraProperties.PerspectiveProperties.AspectRatio.y,
                     m_CameraProperties.Near, m_CameraProperties.Far);
     }
 
     void Camera::RecalculateOrthographicProjectionMatrix()
     {
-        m_ProjectionMatrix = CameraUtils::GetOrthographicProjectionMatrix(-m_CameraProperties.OrthographicProperties.Width / 2,
-            m_CameraProperties.OrthographicProperties.Width / 2, -m_CameraProperties.OrthographicProperties.Height / 2,
-            m_CameraProperties.OrthographicProperties.Height / 2, m_CameraProperties.Near, m_CameraProperties.Far);
+        m_ProjectionMatrix = CameraUtils::GetOrthographicProjectionMatrix(-m_CameraProperties.OrthographicProperties.Size.x / 2,
+            m_CameraProperties.OrthographicProperties.Size.x / 2, -m_CameraProperties.OrthographicProperties.Size.y / 2,
+            m_CameraProperties.OrthographicProperties.Size.y / 2, m_CameraProperties.Near, m_CameraProperties.Far);
     }
 }

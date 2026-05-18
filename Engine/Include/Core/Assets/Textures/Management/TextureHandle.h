@@ -18,6 +18,9 @@ namespace Mint::Core
             static TextureHandle CreateHandleFromMetaData(const TextureMetaData& InMetadata)
                 { return TextureHandle(InMetadata.ID); }
 
+            static TextureHandle CreateHandleFromID(uint32 InTextureHandleID)
+                { return TextureHandle(InTextureHandleID); }
+
             NO_DISCARD bool operator==(const TextureHandle& OtherHandle) const
                 { return m_TextureHandleID == OtherHandle.m_TextureHandleID; }
 
@@ -28,6 +31,15 @@ namespace Mint::Core
             static TextureHandle DefaultAlbedo;
             static TextureHandle DefaultSpecular;
 
+            static TextureHandle BrickAlbedo;
+            static TextureHandle BrickSpecular;
+
+            static TextureHandle StoneAlbedo;
+            static TextureHandle StoneSpecular;
+
+            static TextureHandle CrateAlbedo;
+            static TextureHandle CrateSpecular;
+
         private:
 
             TextureHandle(uint32 InTextureHandleID): m_TextureHandleID(InTextureHandleID) {}
@@ -37,4 +49,13 @@ namespace Mint::Core
 
     inline TextureHandle TextureHandle::DefaultAlbedo = TextureHandle(InvalidTextureHandle);
     inline TextureHandle TextureHandle::DefaultSpecular = TextureHandle(InvalidTextureHandle);
+
+    inline TextureHandle TextureHandle::BrickAlbedo = TextureHandle(InvalidTextureHandle);
+    inline TextureHandle TextureHandle::BrickSpecular = TextureHandle(InvalidTextureHandle);
+
+    inline TextureHandle TextureHandle::StoneAlbedo = TextureHandle(InvalidTextureHandle);
+    inline TextureHandle TextureHandle::StoneSpecular = TextureHandle(InvalidTextureHandle);
+
+    inline TextureHandle TextureHandle::CrateAlbedo = TextureHandle(InvalidTextureHandle);
+    inline TextureHandle TextureHandle::CrateSpecular = TextureHandle(InvalidTextureHandle);
 }

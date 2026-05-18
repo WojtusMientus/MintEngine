@@ -21,6 +21,7 @@ namespace Mint::Core
     {
         if (!IsValidParent())
         {
+            m_Transform.SetTranslation(InWorldLocation);
             return;
         }
 
@@ -38,6 +39,7 @@ namespace Mint::Core
     {
         if (!IsValidParent())
         {
+            m_Transform.SetRotationQuat(InWorldRotationQuat);
             return;
         }
 
@@ -48,6 +50,7 @@ namespace Mint::Core
     {
         if (!IsValidParent())
         {
+            m_Transform.SetRotationDegrees(InWorldRotationDegrees);
             return;
         }
 
@@ -59,6 +62,7 @@ namespace Mint::Core
     {
         if (!IsValidParent())
         {
+            m_Transform.SetRotationRadians(InWorldRotationEulerAngles);
             return;
         }
 
@@ -85,6 +89,7 @@ namespace Mint::Core
     {
         if (!IsValidParent())
         {
+            m_Transform.SetScale(InWorldScale);
             return;
         }
 
@@ -121,6 +126,21 @@ namespace Mint::Core
         return CombineWithParentTransform().GetScale();
     }
 
+    Vector3 SceneComponent::GetWorldRightVector() const
+    {
+        return GetWorldRotationQuat() * Vec3::Right;
+    }
+
+    Vector3 SceneComponent::GetWorldUpVector() const
+    {
+        return GetWorldRotationQuat() * Vec3::Up;
+    }
+
+    Vector3 SceneComponent::GetWorldForwardVector() const
+    {
+        return GetWorldRotationQuat() * Vec3::Forward;
+    }
+
     Transform SceneComponent::CombineWithParentTransform() const
     {
         if (!IsValidParent())
@@ -140,6 +160,16 @@ namespace Mint::Core
         FinalTransform.SetScale(ParentScale * m_Transform.GetScale());
 
         return FinalTransform;
+    }
+
+    Transform SceneComponent::GetParentTransform() const
+    {
+        if (!IsValidParent())
+        {
+            return m_Transform;
+        }
+
+        return GetParentObjectRaw()->GetTransform();
     }
 
     void SceneComponent::AddWorldOffset(const Vector3& InWorldOffset)

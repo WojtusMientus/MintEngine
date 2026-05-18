@@ -10,19 +10,6 @@ namespace Mint::Core
     class Texture;
     struct TextureMetaData;
 
-    enum class TextureWrapping: uint8
-    {
-        Clamp,
-        Repeat,
-    };
-
-    enum class TextureFiltering: uint8
-    {
-        Nearest,
-        Linear,
-    };
-
-
     class TextureLoader
     {
         DEFINE_STATIC_LOG_CATEGORY(TextureLoader)
@@ -36,9 +23,5 @@ namespace Mint::Core
         private:
 
             static TUniquePtr<Texture2D> LoadTexture2D(const TextureMetaData& InTextureToLoad);
-
-            static uint32 ChannelCountToGLFW(int32 InChannelCount);
-            static int32 FilteringToGLFW(TextureFiltering InFiltering);
-            static int32 WrappingToGLFW(TextureWrapping InWrapping);
     };
 }

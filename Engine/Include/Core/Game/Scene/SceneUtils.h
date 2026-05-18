@@ -36,5 +36,7 @@ namespace Mint::Core
             return TWeakObjectPtr<EditorCameraMovementComponent>(FlyingCamera.GetComponent<EditorCameraMovementComponent>());
         }
 
+
+
     };
 }

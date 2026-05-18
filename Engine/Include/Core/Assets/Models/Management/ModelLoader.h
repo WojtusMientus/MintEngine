@@ -4,8 +4,6 @@
 #include "Core/Assets/Models/Model.h"
 #include <assimp/scene.h>
 
-#include "Core/Assets/Utilities/AssetUtils.h"
-
 
 namespace Mint::Core
 {

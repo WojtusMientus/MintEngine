@@ -10,7 +10,7 @@ namespace Mint::Core
         DEFINE_LOG_CATEGORY(IndexBuffer)
 
         public:
-            IndexBuffer();
+            IndexBuffer() = default;
             ~IndexBuffer();
 
             void InitBuffer(const TArray<uint32>& InIndexData);

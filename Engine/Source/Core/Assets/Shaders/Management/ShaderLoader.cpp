@@ -15,6 +15,10 @@ namespace Mint::Core
         InitShaderData.VertexShaderCode = LoadShaderCodeFromPath(InShaderToLoad.VertexPath, InShaderToLoad.LoadContext);
         InitShaderData.FragmentShaderCode = LoadShaderCodeFromPath(InShaderToLoad.FragmentPath, InShaderToLoad.LoadContext);
 
+        InitShaderData.Handle = ShaderHandle::CreateHandleFromMetaData(InShaderToLoad);
+
+        InitShaderData.UniformBindings = InShaderToLoad.UniformBindings;
+
         TUniquePtr<Shader> LoadedShader = std::make_unique<Shader>();
         LoadedShader->InitShader(InitShaderData);
 

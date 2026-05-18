@@ -11,16 +11,26 @@ namespace Mint::Core
     struct WindowProperties
     {
         String Title = "MintEngine";
-        uint32 ResolutionWidth = 1600;
-        uint32 ResolutionHeight = 900;
+        int32 Width = 1600;
+        int32 Height = 900;
 
         bool bVsync = false;
     };
 
+    // struct ViewportProperties
+    // {
+    //     int32 StartX = 0;
+    //     int32 StartY = 0;
+    //
+    //     int32 Width = 1600;
+    //     int32 Height = 900;
+    // };
+
+
     /**
      *
      */
-    class Window: public ILifecycle
+    class Window: public ILifecycle, public ITrackedObject
     {
         DEFINE_LOG_CATEGORY(Window);
 
@@ -42,7 +52,7 @@ namespace Mint::Core
             DEFINE_MULTICAST_DELEGATE_ONE_PARAM(OnCursorVisibility, bool /* IsVisible */);
 
             Window(const WindowProperties& InWindowProperties = WindowProperties());
-            ~Window() = default;
+            ~Window() override = default;
 
             void Init() override;
             void Update(float32 InDeltaTime) override;
@@ -52,17 +62,27 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE GLFWwindow* GetRawWindow() const
                 { return m_MainWindow; }
 
-            NO_DISCARD FORCEINLINE uint32 GetResolutionWidth() const
-                { return m_WindowProperties.ResolutionWidth; }
-            NO_DISCARD FORCEINLINE uint32 GetResolutionHeight() const
-                { return m_WindowProperties.ResolutionHeight; }
+            NO_DISCARD FORCEINLINE uint32 GetWindowWidth() const
+                { return m_WindowProperties.Width; }
+            NO_DISCARD FORCEINLINE uint32 GetWindowHeight() const
+                { return m_WindowProperties.Height; }
+
+            // NO_DISCARD FORCEINLINE uint32 GetViewportWidth() const
+            //     { return m_ViewportProperties.Width; }
+            // NO_DISCARD FORCEINLINE uint32 GetViewportHeight() const
+            //     { return m_ViewportProperties.Height; }
+
+            NO_DISCARD FORCEINLINE const WindowProperties& GetWindowProperties() const
+                { return m_WindowProperties; }
+            // NO_DISCARD FORCEINLINE const ViewportProperties& GetViewportProperties() const
+            //     { return m_ViewportProperties; }
+
 
             NO_DISCARD FORCEINLINE bool IsVsync() const
                 { return m_WindowProperties.bVsync; }
             void SetVsync(bool InVsync);
 
             void SetCursorEnabled(bool InEnabled);
-
             void RequestInitialInputPoll();
 
         private:
@@ -70,7 +90,11 @@ namespace Mint::Core
             void PollEvents();
 
             void CreateGLFWWindow();
+            // void SetInitialProperties();
             void SetInitialWindowPosition();
+
+            // NO_DISCARD ViewportProperties AdjustViewportSize(float32 InCurrentAspectRatio, float32 InTargetAspectRatio) const;
+
 
             void BindGLFWCallbacks() const;
 
@@ -95,6 +119,8 @@ namespace Mint::Core
             GLFWmonitor* m_MainMonitor = nullptr;
 
             WindowProperties m_WindowProperties;
+            // ViewportProperties m_ViewportProperties;
+
             bool m_IsCursorEnabled = true;
     };
 }

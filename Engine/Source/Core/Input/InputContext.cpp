@@ -1,6 +1,5 @@
 ﻿
 #include "Core/Input/InputContext.h"
-
 #include "Core/Game/Object/ObjectUtils.h"
 
 
@@ -12,7 +11,6 @@ namespace Mint::Core
 
         for (int Index = 0; Index < m_InputBindings.Num(); Index++)
         {
-
             if (IsValidRaw(m_InputBindings[Index].get()))
             {
 

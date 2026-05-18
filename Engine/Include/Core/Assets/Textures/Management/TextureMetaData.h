@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Core/Assets/Utilities/AssetEnums.h"
-#include "Core/Utilities/Core.h"
+#include "Core/Utilities/Constants.h"
 
 
 namespace Mint::Core
@@ -22,13 +22,22 @@ namespace Mint::Core
 
         static TextureMetaData DefaultAlbedo;
         static TextureMetaData DefaultSpecular;
+
+        static TextureMetaData BrickAlbedo;
+        static TextureMetaData BrickSpecular;
+
+        static TextureMetaData StoneAlbedo;
+        static TextureMetaData StoneSpecular;
+
+        static TextureMetaData CrateAlbedo;
+        static TextureMetaData CrateSpecular;
     };
 
     inline TextureMetaData TextureMetaData::DefaultAlbedo = {
 
         1,
         "Default Albedo",
-        Paths::Textures::Albedo,
+        Paths::Textures::Default::Albedo,
         TextureType::Texture2D,
         AssetLoadContext::Engine
     };
@@ -37,7 +46,62 @@ namespace Mint::Core
 
         2,
         "Default Specular",
-        Paths::Textures::Specular,
+        Paths::Textures::Default::Albedo,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+
+    inline TextureMetaData TextureMetaData::BrickAlbedo = {
+
+        3,
+        "Brick Albedo",
+        Paths::Textures::Brick::Albedo,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::BrickSpecular = {
+
+        4,
+        "Brick Specular",
+        Paths::Textures::Brick::Specular,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::StoneAlbedo = {
+
+        5,
+        "Stone Albedo",
+        Paths::Textures::Stone::Albedo,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::StoneSpecular = {
+
+        6,
+        "Stone Specular",
+        Paths::Textures::Stone::Specular,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::CrateAlbedo = {
+
+        7,
+        "Crate Albedo",
+        Paths::Textures::Crate::Albedo,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::CrateSpecular = {
+
+        8,
+        "Crate Specular",
+        Paths::Textures::Crate::Specular,
         TextureType::Texture2D,
         AssetLoadContext::Engine
     };

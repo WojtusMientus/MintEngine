@@ -26,6 +26,9 @@ namespace Mint::Core
 
             NO_DISCARD static bool IsLoaded(const TextureHandle& InTextureHandle);
 
+            void UpdateMinFiltering(TextureMinFiltering InMinFiltering);
+            void UpdateMagFiltering(TextureMagFiltering InMagFiltering);
+
         private:
 
             TMap<uint32, TUniquePtr<Texture>> m_LoadedTextures;

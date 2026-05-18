@@ -23,18 +23,6 @@ namespace Mint::Core
         SceneComponent::Shutdown();
     }
 
-    void CameraComponent::InitPlay()
-    {
-        SceneComponent::InitPlay();
-        SetCameraEnabled(true);
-    }
-
-    void CameraComponent::EndPlay()
-    {
-        SceneComponent::EndPlay();
-        SetCameraEnabled(false);
-    }
-
     void CameraComponent::SetCameraType(CameraType InCameraType)
     {
         m_Camera.SetCameraType(InCameraType);
@@ -45,6 +33,11 @@ namespace Mint::Core
         m_Camera.SetCameraFOV(InFOVDegrees);
     }
 
+    void CameraComponent::SetPerspectiveCameraAspectRatio(const Vector2& InAspectRatio)
+    {
+        m_Camera.SetCameraAspectRatio(InAspectRatio);
+    }
+
     void CameraComponent::SetPerspectiveCameraWidth(float32 InWidth)
     {
        m_Camera.SetPerspectiveCameraWidth(InWidth);
@@ -53,6 +46,11 @@ namespace Mint::Core
     void CameraComponent::SetPerspectiveCameraHeight(float32 InHeight)
     {
         m_Camera.SetPerspectiveCameraHeight(InHeight);
+    }
+
+    void CameraComponent::SetOrthoSize(const Vector2& InSize)
+    {
+        m_Camera.SetOrthoCameraSize(InSize);
     }
 
     void CameraComponent::SetOrthoCameraWidth(float32 InWidth)

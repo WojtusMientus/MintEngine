@@ -39,6 +39,7 @@ namespace Mint::Core
 
 
             NO_DISCARD FORCEINLINE Matrix4 GetWorldMatrix() const { return m_Transform.GetModelMatrix(); }
+            NO_DISCARD FORCEINLINE Matrix3 GetNormalMatrix() const { return m_Transform.GetNormalMatrix(); }
 
             NO_DISCARD FORCEINLINE const Vector3& GetWorldLocation() const { return m_Transform.GetLocation(); }
             NO_DISCARD FORCEINLINE const Quat& GetWorldRotationQuat() const { return m_Transform.GetRotationQuat(); }
@@ -55,6 +56,9 @@ namespace Mint::Core
             void SetParentScene(Scene* InParentScene);
             void SetState(LifecycleState InObjectState) { SetStateInternal(InObjectState); }
 
+            void SetID(uint64 InObjectID) { m_ObjectID = InObjectID; }
+
+
             uint64 m_ObjectID = InvalidValidID;
 
             Transform m_Transform;
@@ -64,6 +68,7 @@ namespace Mint::Core
             inline static uint64 InvalidValidID = 0;
 
             friend class Scene;
+            friend class ObjectSerializer;
     };
 
 #define DECLARE_OBJECT(InObjectType)\

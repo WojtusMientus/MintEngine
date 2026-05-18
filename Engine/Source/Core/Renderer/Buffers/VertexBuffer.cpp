@@ -1,15 +1,11 @@
 ﻿
 #include "Core/Renderer/Buffers/VertexBuffer.h"
-#include "../../../../Include/Core/Renderer/Vertex.h"
+#include "Core/Renderer/Utilities/Vertex.h"
 #include "glad/glad.h"
 
 
 namespace Mint::Core
 {
-    VertexBuffer::VertexBuffer()
-    {
-    }
-
     VertexBuffer::~VertexBuffer()
     {
         glDeleteBuffers(1, &m_VertexBufferID);

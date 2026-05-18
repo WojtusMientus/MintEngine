@@ -12,6 +12,4 @@ namespace Mint::Core
             m_Meshes.Back()->InitMesh(CurrentMeshData);
         }
     }
-
-
 }

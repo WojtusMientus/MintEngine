@@ -3,6 +3,7 @@
 #include "Core/Engine/MintEngine.h"
 #include "Core/Window.h"
 #include "Core/Game/Object/ObjectUtils.h"
+#include "Core/Game/Utility/GameDelegates.h"
 #include "Core/Input/InputContext.h"
 
 
@@ -10,9 +11,9 @@ namespace Mint::Core
 {
     void InputManager::Init()
     {
-        m_EditorInputContext = std::make_unique<InputContext>();
+        m_ViewportInputContext = std::make_unique<InputContext>();
         m_RuntimeInputContext = std::make_unique<InputContext>();
-        m_CurrentInputContext = m_EditorInputContext.get();
+        m_CurrentInputContext = m_ViewportInputContext.get();
 
         MT_LOG_INFO("Init");
     }
@@ -44,6 +45,24 @@ namespace Mint::Core
         CorrectInputContext.RemoveBinding(InInputHandle.GetDelegateHandle());
     }
 
+    void InputManager::SetEditorContextEnabled(bool InEnable)
+    {
+        if (m_CurrentInputContext == m_RuntimeInputContext.get())
+        {
+            return;
+        }
+
+        if (m_CurrentInputContext == nullptr && InEnable)
+        {
+            m_CurrentInputContext = m_ViewportInputContext.get();
+        }
+
+        else if (m_CurrentInputContext == m_ViewportInputContext.get() && !InEnable)
+        {
+            m_CurrentInputContext = nullptr;
+        }
+    }
+
     void InputManager::BindCallbacks()
     {
         MintEngine::Get().GetWindow().OnKeyEvent.BindRaw(this, &InputManager::OnKeyEventInternal);
@@ -53,6 +72,9 @@ namespace Mint::Core
         MintEngine::Get().GetWindow().OnMousePosition.BindRaw(this, &InputManager::OnMousePositionEventInternal);
 
         MintEngine::Get().GetWindow().RequestInitialInputPoll();
+
+        GameDelegates::OnWorldPreInitPlay.BindRaw(this, &InputManager::HandleOnWorldPreInitPlay);
+        GameDelegates::OnWorldPostEndPlay.BindRaw(this, &InputManager::HandleOnWorldPostEndPlay);
     }
 
     InputContext& InputManager::GetInputContext(InputLayer InInputLayer)
@@ -60,7 +82,7 @@ namespace Mint::Core
         switch (InInputLayer)
         {
             case InputLayer::Runtime: return *m_RuntimeInputContext;
-            case InputLayer::Editor:  return *m_EditorInputContext;
+            case InputLayer::Editor:  return *m_ViewportInputContext;
         }
 
         return *m_RuntimeInputContext;
@@ -84,6 +106,17 @@ namespace Mint::Core
     void InputManager::OnMousePositionEventInternal(float64 InPositionX, float64 InPositionY)
     {
         m_MouseInputData.UpdateCurrentMousePosition(InPositionX, InPositionY);
+    }
+
+    void InputManager::HandleOnWorldPreInitPlay()
+    {
+        ClearRuntimeContext();
+        m_CurrentInputContext = m_RuntimeInputContext.get();
+    }
+
+    void InputManager::HandleOnWorldPostEndPlay()
+    {
+        m_CurrentInputContext = m_ViewportInputContext.get();
     }
 
     void InputManager::DispatchEvents()

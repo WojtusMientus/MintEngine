@@ -62,4 +62,13 @@ target_include_directories(MintEngine PUBLIC
 target_link_directories(MintEngine PUBLIC
         ${CMAKE_SOURCE_DIR}/Dependencies/assimp/lib)
 
-target_link_libraries(MintEngine PUBLIC glfw3 glad imgui assimp-vc143-mtd zlibstaticd)
+#YAML
+target_include_directories(MintEngine PUBLIC
+        ${CMAKE_SOURCE_DIR}/Dependencies/yaml/Include)
+target_link_directories(MintEngine PUBLIC
+        ${CMAKE_SOURCE_DIR}/Dependencies/yaml/Lib)
+
+target_compile_definitions(MintEngine PUBLIC YAML_CPP_STATIC_DEFINE)
+
+
+target_link_libraries(MintEngine PUBLIC glfw3 glad imgui assimp-vc143-mtd zlibstaticd yaml-cppd)

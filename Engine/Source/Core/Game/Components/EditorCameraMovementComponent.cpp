@@ -144,12 +144,12 @@ namespace Mint::Core
     void EditorCameraMovementComponent::OnSceneFocusStarted()
     {
         m_CanMove = true;
-        MintEngine::Get().GetWindow().SetCursorEnabled(false);
+        // MintEngine::Get().GetWindow().SetCursorEnabled(false);
     }
 
     void EditorCameraMovementComponent::OnSceneFocusEnded()
     {
         m_CanMove = false;
-        MintEngine::Get().GetWindow().SetCursorEnabled(true);
+        // MintEngine::Get().GetWindow().SetCursorEnabled(true);
     }
 }

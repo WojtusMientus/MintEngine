@@ -20,7 +20,7 @@ namespace Mint::Core
     };
 
 
-    class Scene: public ITrackedObject, public ILifecycle, public IGameLifecycle
+    class Scene: public ITrackedObject, public ILifecycle, public IGameLifecycle, public INameable
     {
         DEFINE_LOG_CATEGORY(Scene)
 
@@ -54,6 +54,8 @@ namespace Mint::Core
 
 
             NO_DISCARD FORCEINLINE SceneState GetCurrentSceneState() const { return m_SceneState; }
+
+            NO_DISCARD FORCEINLINE bool IsValidSceneID() const { return m_SceneID != INVALID_ID; }
 
 
             void EnqueueObjectInitialization(const TWeakObjectPtr<GameObject>& InObject);
@@ -94,7 +96,12 @@ namespace Mint::Core
                 return ResultedComponents;
             }
 
+            NO_DISCARD FORCEINLINE uint64 GetID() const { return m_SceneID; }
+
+
         private:
+
+            void DestroyScene();
 
             void MarkObjectsPendingForInitGame();
 
@@ -103,11 +110,17 @@ namespace Mint::Core
 
             void SetState(SceneState InState) { m_SceneState = InState; }
 
+            void SetID(uint64 InID) { m_SceneID = InID; }
+
             NO_DISCARD FORCEINLINE const FlyingEditorCamera& GetFlyingEditorCameraObject() const
                 { return m_SceneCameraObject; }
 
             NO_DISCARD TArray<TWeakObjectPtr<GameObject>> GetWeakSceneObjects() const;
 
+
+
+
+            uint64 m_SceneID = INVALID_ID;
 
             TArray<TUniquePtr<GameObject>> m_SceneGameObjects;
             FlyingEditorCamera m_SceneCameraObject;
@@ -123,8 +136,10 @@ namespace Mint::Core
             TQueue<TWeakObjectPtr<GameObject>> m_PendingDestroyObjects;
             TQueue<TWeakObjectPtr<IComponent>> m_PendingDestroyComponents;
 
+
             friend class SceneManager;
             friend struct SceneUtils;
-            friend class HierarchyPanelUI;
+            friend class HierarchyPanel;
+            friend class SceneSerializer;
     };
 }

@@ -8,6 +8,8 @@ namespace Mint::Core
     class INameable
     {
         public:
+            INameable() = default;
+            INameable(const String& InName): m_Name(InName) {}
             virtual ~INameable() = default;
 
             void SetName(const String& InName) { m_Name = InName; }

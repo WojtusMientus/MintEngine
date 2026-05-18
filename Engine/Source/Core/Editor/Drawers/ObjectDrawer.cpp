@@ -1,7 +1,7 @@
 ﻿
 #include "Core/Editor/Drawers/ObjectDrawer.h"
-#include "Core/Editor/Drawers/GeneralTabDrawer.h"
-#include "Core/Editor/Drawers/TransformComponentDrawer.h"
+#include "Core/Editor/Drawers/Utility/GeneralTabDrawer.h"
+#include "../../../../Include/Core/Editor/Drawers/Components/TransformComponentDrawer.h"
 
 
 namespace Mint::Core

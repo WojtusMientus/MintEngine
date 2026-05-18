@@ -10,7 +10,9 @@
 #define FORCEINLINE __forceinline
 #define BIT(x) (1u << (x))
 
-#define INVALID_INDEX -1
+#define INVALID_INDEX (-1)
+
+#define INVALID_ID 0
 
 #define MT_ABORT() std::abort()
 
@@ -36,10 +38,10 @@
         DEBUG_BREAK();\
     }
 
-#define ASSERT_MESSAGE(Expression, ...)\
+#define ASSERT_MESSAGE(Expression, Format, ...)\
     if (!(Expression))\
     {\
-        MT_LOG_ERROR_RAW(__VA_ARGS__);\
+        MT_LOG_ERROR_RAW(Format, __VA_ARGS__);\
         DEBUG_BREAK();\
     }
 
@@ -50,10 +52,10 @@
         return;\
     }
 
-#define ASSERT_MESSAGE_RETURN(Expression, ...)\
+#define ASSERT_MESSAGE_RETURN(Expression, Format, ...)\
     if (!(Expression))\
     {\
-        MT_LOG_ERROR_RAW(__VA_ARGS__);\
+        MT_LOG_ERROR_RAW(Format, __VA_ARGS__);\
         DEBUG_BREAK();\
         return;\
     }

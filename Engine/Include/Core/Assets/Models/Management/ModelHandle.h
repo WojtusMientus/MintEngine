@@ -17,6 +17,9 @@ namespace Mint::Core
             static ModelHandle CreateHandleFromMetaData(const ModelMetaData& InMetadata)
                 { return ModelHandle(InMetadata.ID); }
 
+            static ModelHandle CreateHandleFromID(uint32 InModelHandleID)
+                { return ModelHandle(InModelHandleID); }
+
             NO_DISCARD bool operator==(const ModelHandle& OtherHandle) const
                 { return m_ModelHandleID == OtherHandle.m_ModelHandleID; }
 

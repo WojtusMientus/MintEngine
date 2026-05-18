@@ -26,6 +26,8 @@ namespace Mint::Core
             NO_DISCARD T* Get() const { return IsValid() ? m_ObjectPtr : nullptr; }
             NO_DISCARD FORCEINLINE bool IsValid() const { return !m_LifetimeFlag.expired() && m_ObjectPtr != nullptr; }
 
+            NO_DISCARD T* operator->() const { return Get(); }
+
         private:
             T* m_ObjectPtr = nullptr;
             TWeakPtr<bool> m_LifetimeFlag;

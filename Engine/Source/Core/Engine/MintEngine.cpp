@@ -7,22 +7,21 @@
 #include "Core/Assets/Textures/Management/TextureRegistry.h"
 #include "Core/Assets/Models/Management/ModelManager.h"
 #include "Core/Assets/Models/Management/ModelRegistry.h"
+#include "Core/Assets/Scenes/Management/SceneRegistry.h"
 #include "Core/Camera/CameraManager.h"
-#include "Core/Editor/EditorUIManager.h"
+#include "Core/Editor/EditorManager.h"
+#include "Core/Events/QueuedEvents/EventQueue.h"
 #include "Core/Input/InputManager.h"
 #include "Core/Game/Scene/SceneManager.h"
 #include "Core/Renderer/Renderer.h"
+#include "Core/Renderer/Light/LightManager.h"
+#include "Core/Events/QueuedEvents/EventQueue.h"
 
 
 namespace Mint::Core
 {
-    MintEngine::MintEngine(): ISubsystem<Mint::Core::MintEngine>()
-    {
-    }
-
-    MintEngine::~MintEngine()
-    {
-    }
+    MintEngine::MintEngine(): ISubsystem<Mint::Core::MintEngine>() {}
+    MintEngine::~MintEngine() {}
 
     void MintEngine::Run()
     {
@@ -48,13 +47,18 @@ namespace Mint::Core
         m_ModelRegistry = std::make_unique<ModelRegistry>();
         m_ModelManager = std::make_unique<ModelManager>();
 
+        m_SceneRegistry = std::make_unique<SceneRegistry>();
+
         m_Renderer = std::make_unique<Renderer>();
+        m_LightManager = std::make_unique<LightManager>();
         m_CameraManager = std::make_unique<CameraManager>();
         m_InputManager = std::make_unique<InputManager>();
 
         m_SceneManager = std::make_unique<SceneManager>();
 
-        m_EditorUIManager = std::make_unique<EditorUIManager>();
+        m_EventQueue = std::make_unique<EventQueue>();
+
+        m_EditorUIManager = std::make_unique<EditorManager>();
 
         MT_LOG_INFO_RAW("---------------- INIT ----------------");
 
@@ -69,11 +73,16 @@ namespace Mint::Core
         m_ModelRegistry->Init();
         m_ModelManager->Init();
 
+        m_SceneRegistry->Init();
+
         m_Renderer->Init();
+        m_LightManager->Init();
         m_CameraManager->Init();
         m_InputManager->Init();
 
         m_SceneManager->Init();
+
+        m_EventQueue->Init();
 
         m_EditorUIManager->Init();
     }
@@ -93,16 +102,21 @@ namespace Mint::Core
         m_ModelRegistry->PostInit();
         m_ModelManager->PostInit();
 
+        m_SceneRegistry->PostInit();
+
+
         m_Renderer->PostInit();
+        m_LightManager->PostInit();
         m_CameraManager->PostInit();
         m_InputManager->PostInit();
 
         m_SceneManager->PostInit();
 
+        m_EventQueue->PostInit();
+
         m_EditorUIManager->PostInit();
 
         BindCallbacks();
-        InitializeTestScene();
     }
 
     void MintEngine::Update(float32 InDeltaTime)
@@ -114,6 +128,8 @@ namespace Mint::Core
             m_Renderer->PreUpdate();
             m_InputManager->PreUpdate();
             m_SceneManager->PreUpdate();
+
+            m_EventQueue->Update(Time::GetDeltaTime());
 
             m_Window->Update(Time::GetDeltaTime());
             m_InputManager->Update(Time::GetDeltaTime());
@@ -130,9 +146,14 @@ namespace Mint::Core
     {
         MT_LOG_INFO_RAW("---------------- SHUTDOWN ----------------");
 
+        m_EditorUIManager->Shutdown();
+
+        m_EventQueue->Shutdown();
+
+        m_SceneManager->Shutdown();
+
         m_InputManager->Shutdown();
         m_Renderer->Shutdown();
-        m_EditorUIManager->Shutdown();
 
         m_ModelManager->Shutdown();
         m_ModelRegistry->Shutdown();
@@ -146,20 +167,18 @@ namespace Mint::Core
         m_Window->Shutdown();
     }
 
-    void MintEngine::BindCallbacks()
-    {
-        m_Window->OnWindowClosed.BindRaw(this, &MintEngine::OnEngineWindowClose);
-        // InputManager::Get().BindOnKeyEvent( { InputKey::Escape, KeyState::Started}, InputLayer::Editor,
-        //     this,  &MintEngine::OnEngineWindowClose);
-    }
-
-    void MintEngine::OnEngineWindowClose()
+    void MintEngine::CloseEngine()
     {
         bIsRunning = false;
     }
 
-    void MintEngine::InitializeTestScene()
+    void MintEngine::BindCallbacks()
     {
+        m_Window->OnWindowClosed.BindRaw(this, &MintEngine::CloseEngine);
+
+        InputManager::Get().BindOnKeyEvent( { InputKey::Escape, KeyState::Started}, InputLayer::Editor,
+            this,  &MintEngine::CloseEngine);
     }
+
 }
 

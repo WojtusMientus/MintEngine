@@ -12,7 +12,7 @@ namespace Mint::Core
         DEFINE_LOG_CATEGORY(VertexBuffer)
 
         public:
-            VertexBuffer();
+            VertexBuffer() = default;
             ~VertexBuffer();
 
             void InitBuffer(const TArray<Vertex>& InVertexData);

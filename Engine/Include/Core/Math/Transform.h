@@ -27,12 +27,12 @@ namespace Mint::Core
             void SetRotationDegrees(const Vector3& InRotationDegrees)
             {
                 RotationDegrees = InRotationDegrees;
-                Rotation = Math::QuatFromDegrees(InRotationDegrees);
+                Rotation =  Math::Normalize(Math::QuatFromDegrees(InRotationDegrees));
             }
             void SetRotationRadians(const Vector3& InRotationEulerAngles)
             {
                 RotationDegrees = Math::RadiansToDegrees(InRotationEulerAngles);
-                Rotation = Math::QuatFromRadians(InRotationEulerAngles);
+                Rotation =  Math::Normalize(Math::QuatFromRadians(InRotationEulerAngles));
             }
 
             void SetScale(const Vector3& InScale) { Scale = InScale; }
@@ -46,6 +46,12 @@ namespace Mint::Core
             {
                 return glm::translate(Matrix4(1.0f), Translation) *
                     glm::toMat4(Rotation) * glm::scale(Matrix4(1.0f), Scale);
+            }
+
+            NO_DISCARD FORCEINLINE Matrix3 GetNormalMatrix() const
+            {
+                const Matrix3 RotationScaleMat = Matrix3(GetModelMatrix());
+                return Math::TransposeMatrix(Math::InverseMatrix(RotationScaleMat));
             }
 
             NO_DISCARD FORCEINLINE Vector3 GetRight() const { return Rotation * Vec3::Right; }

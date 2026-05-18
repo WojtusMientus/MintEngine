@@ -47,6 +47,8 @@ namespace Mint::Core
 
             void RemoveBinding(const InputBindingHandle& InInputHandle);
 
+            void SetEditorContextEnabled(bool InEnable);
+
         private:
 
             void BindCallbacks();
@@ -59,12 +61,15 @@ namespace Mint::Core
             void OnMousePositionEventInternal(float64 InPositionX, float64 InPositionY);
 
 
+            void HandleOnWorldPreInitPlay();
+            void HandleOnWorldPostEndPlay();
+
             void DispatchEvents();
 
             void ClearRuntimeContext();
 
             InputContext* m_CurrentInputContext;
-            TUniquePtr<InputContext> m_EditorInputContext;
+            TUniquePtr<InputContext> m_ViewportInputContext;
             TUniquePtr<InputContext> m_RuntimeInputContext;
 
             KeyboardInputData m_KeyboardInputData = KeyboardInputData();

@@ -5,7 +5,7 @@
 #include "Core/Aliases/Types.h"
 
 #include "Core/Containers/Array.h"
-#include "Core/Delegates/Delegates.h"
+#include "../Events/Delegates/Delegates.h"
 
 #include "Core/Utilities/Log.h"
 #include "Core/Utilities/CoreMacros.h"

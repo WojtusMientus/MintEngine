@@ -2,6 +2,7 @@
 #include "Core/Assets/Models/Management/ModelMetaData.h"
 #include <assimp/Importer.hpp>
 #include "assimp/postprocess.h"
+#include "Core/Assets/Utilities/AssetUtils.h"
 
 
 namespace Mint::Core

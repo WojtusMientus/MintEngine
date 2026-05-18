@@ -35,4 +35,7 @@ namespace Mint::Core
     using Matrix4 = glm::mat4;
 
     using Quat = glm::quat;
+
+    template<typename Signature>
+    using Function = std::function<Signature>;
 }

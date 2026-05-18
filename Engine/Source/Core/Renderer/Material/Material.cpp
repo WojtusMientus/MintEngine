@@ -12,16 +12,15 @@ namespace Mint::Core
         RecreateProperties();
     }
 
-    void Material::Bind()
+    void Material::Bind(const Shader* InShader)
     {
-        const Shader* const ResolvedShader = ShaderManager::GetShader(m_ShaderHandle);
-        ResolvedShader->Use();
+        ASSERT_MESSAGE_RETURN(InShader->GetHandleID() == m_ShaderHandle.GetID(), "Material bound with different shader!")
 
-        for (int32 Index = 0; Index < m_ShaderProperties.Num(); Index++)
+        for (int32 Index = 0; Index < m_MaterialProperties.Num(); Index++)
         {
-            IShaderProperty* CurrentProperty = m_ShaderProperties[Index].get();
-            ASSERT_MESSAGE_RETURN(CurrentProperty != nullptr, "Null Shader Property!");
-            CurrentProperty->UploadProperty(ResolvedShader);
+            IMaterialProperty* CurrentProperty = m_MaterialProperties[Index].get();
+            ASSERT_MESSAGE_RETURN(CurrentProperty != nullptr, "Null Material Property!");
+            CurrentProperty->UploadProperty(InShader);
         }
     }
 
@@ -30,10 +29,10 @@ namespace Mint::Core
         const TArray<ShaderPropertyTypeMetaData>& ShaderPropertiesMetaDatas =
             ShaderRegistry::GetShaderPropertiesMetaData(m_ShaderHandle);
 
-        m_ShaderProperties = IShaderProperty::CreateShaderProperties(ShaderPropertiesMetaDatas);
+        m_MaterialProperties = IMaterialProperty::CreateShaderProperties(ShaderPropertiesMetaDatas);
         const Shader* const ResolvedShader = ShaderManager::GetShader(m_ShaderHandle);
 
-        for (const TUniquePtr<IShaderProperty>& ShaderProperty : m_ShaderProperties)
+        for (const TUniquePtr<IMaterialProperty>& ShaderProperty : m_MaterialProperties)
         {
             ShaderProperty->Init(ResolvedShader);
         }
@@ -41,7 +40,7 @@ namespace Mint::Core
 
     void Material::ClearProperties()
     {
-        m_ShaderProperties.Empty();
+        m_MaterialProperties.Empty();
     }
 
     void Material::SetShaderHandle(const ShaderHandle& InShaderHandle)
@@ -53,55 +52,55 @@ namespace Mint::Core
 
     void Material::SetBoolProperty(const String& InPropertyName, bool InValue)
     {
-        SetPropertyInternal<BoolShaderProperty, bool>(InPropertyName, ShaderPropertyType::Bool, InValue);
+        SetPropertyValue<BoolShaderProperty, bool>(InPropertyName, MaterialPropertyType::Bool, InValue);
     }
 
     void Material::SetIntProperty(const String& InPropertyName, int32 InValue)
     {
-        SetPropertyInternal<IntShaderProperty, int32>(InPropertyName, ShaderPropertyType::Int, InValue);
+        SetPropertyValue<IntShaderProperty, int32>(InPropertyName, MaterialPropertyType::Int, InValue);
     }
 
     void Material::SetFloatProperty(const String& InPropertyName, float32 InValue)
     {
-        SetPropertyInternal<FloatShaderProperty, float32>(InPropertyName, ShaderPropertyType::Float, InValue);
+        SetPropertyValue<FloatShaderProperty, float32>(InPropertyName, MaterialPropertyType::Float, InValue);
     }
 
     void Material::SetVector2Property(const String& InPropertyName, const Vector2& InValue)
     {
-        SetPropertyInternalConst<Vector2ShaderProperty, Vector2>(InPropertyName, ShaderPropertyType::Vec2, InValue);
+        SetPropertyValue<Vector2ShaderProperty, Vector2>(InPropertyName, MaterialPropertyType::Vec2, InValue);
     }
 
     void Material::SetVector3Property(const String& InPropertyName, const Vector3& InValue)
     {
-        SetPropertyInternalConst<Vector3ShaderProperty, Vector3>(InPropertyName, ShaderPropertyType::Vec3, InValue);
+        SetPropertyValue<Vector3ShaderProperty, Vector3>(InPropertyName, MaterialPropertyType::Vec3, InValue);
     }
 
     void Material::SetVector4Property(const String& InPropertyName, const Vector4& InValue)
     {
-        SetPropertyInternalConst<Vector4ShaderProperty, Vector4>(InPropertyName, ShaderPropertyType::Vec4, InValue);
+        SetPropertyValue<Vector4ShaderProperty, Vector4>(InPropertyName, MaterialPropertyType::Vec4, InValue);
     }
 
     void Material::SetMatrix3fProperty(const String& InPropertyName, const Matrix3& InValue)
     {
-        SetPropertyInternalConst<Matrix3ShaderProperty, Matrix3>(InPropertyName, ShaderPropertyType::Mat3, InValue);
+        SetPropertyValue<Matrix3ShaderProperty, Matrix3>(InPropertyName, MaterialPropertyType::Mat3, InValue);
     }
 
     void Material::SetMatrix4fProperty(const String& InPropertyName, const Matrix4& InValue)
     {
-        SetPropertyInternalConst<Matrix4ShaderProperty, Matrix4>(InPropertyName, ShaderPropertyType::Mat4, InValue);
+        SetPropertyValue<Matrix4ShaderProperty, Matrix4>(InPropertyName, MaterialPropertyType::Mat4, InValue);
     }
 
     void Material::SetTextureProperty(const String& InPropertyName, const TextureHandle& InValue)
     {
-        SetPropertyInternalConst<TextureShaderProperty, TextureHandle>(InPropertyName, ShaderPropertyType::Texture, InValue);
+        SetPropertyValue<TextureShaderProperty, uint32>(InPropertyName, MaterialPropertyType::Texture, InValue.GetID());
     }
 
-    TArray<IShaderProperty*> Material::GetPropertiesRaw()
+    TArray<IMaterialProperty*> Material::GetPropertiesRaw()
     {
-        TArray<IShaderProperty*> Properties;
-        Properties.Reserve(m_ShaderProperties.Num());
+        TArray<IMaterialProperty*> Properties;
+        Properties.Reserve(m_MaterialProperties.Num());
 
-        for (const TUniquePtr<IShaderProperty>& ShaderProperty : m_ShaderProperties)
+        for (const TUniquePtr<IMaterialProperty>& ShaderProperty : m_MaterialProperties)
         {
             if (ShaderProperty.get())
             {

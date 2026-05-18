@@ -86,14 +86,14 @@ namespace Mint::Core
     Format, \
     ##__VA_ARGS__)
 
-#define MT_LOG_INFO(...) MT_LOG(Info, __VA_ARGS__)
-#define MT_LOG_INFO_RAW(...) MT_LOG_RAW(Info, __VA_ARGS__)
+#define MT_LOG_INFO(Format, ...) MT_LOG(Info, Format, __VA_ARGS__)
+#define MT_LOG_INFO_RAW(Format, ...) MT_LOG_RAW(Info, Format, __VA_ARGS__)
 
-#define MT_LOG_WARNING(...) MT_LOG(Warning, __VA_ARGS__)
-#define MT_LOG_WARNING_RAW(...) MT_LOG_RAW(Warning, __VA_ARGS__)
+#define MT_LOG_WARNING(Format, ...) MT_LOG(Warning, Format, __VA_ARGS__)
+#define MT_LOG_WARNING_RAW(Format, ...) MT_LOG_RAW(Warning, Format, __VA_ARGS__)
 
-#define MT_LOG_ERROR(...) MT_LOG(Error, __VA_ARGS__)
-#define MT_LOG_ERROR_RAW(...) MT_LOG_RAW(Error, __VA_ARGS__)
+#define MT_LOG_ERROR(Format, ...) MT_LOG(Error, Format, __VA_ARGS__)
+#define MT_LOG_ERROR_RAW(Format, ...) MT_LOG_RAW(Error, Format, __VA_ARGS__)
 
-#define MT_LOG_CRITICAL(...) MT_LOG(Critical, __VA_ARGS__)
-#define MT_LOG_CRITICAL_RAW(...) MT_LOG_RAW(Critical, __VA_ARGS__)
+#define MT_LOG_CRITICAL(Format, ...) MT_LOG(Critical, Format, __VA_ARGS__)
+#define MT_LOG_CRITICAL_RAW(Format, ...) MT_LOG_RAW(Critical, Format, __VA_ARGS__)

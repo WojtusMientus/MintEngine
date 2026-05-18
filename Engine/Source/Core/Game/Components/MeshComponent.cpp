@@ -13,7 +13,7 @@ namespace Mint::Core
         SceneComponent::Init(InGameObject);
 
         m_Material = std::make_unique<Material>();
-        m_Material->Init(ShaderHandle::Default);
+        m_Material->Init(ShaderHandle::Lit);
         m_ModelHandle = ModelManager::ResolveModelHandle(ModelHandle::Cube);
 
         Renderer::Get().RegisterMesh(this);
@@ -25,17 +25,22 @@ namespace Mint::Core
         SceneComponent::Shutdown();
     }
 
-    void MeshComponent::UseMaterial()
+    void MeshComponent::BindMaterial(const Shader* InShader)
     {
         if (IsValidRaw(m_Material.get()))
         {
-            m_Material->Bind();
+            m_Material->Bind(InShader);
         }
     }
 
     void MeshComponent::SetModelHandle(const ModelHandle& InModelHandle)
     {
         m_ModelHandle = ModelManager::ResolveModelHandle(InModelHandle);
+    }
+
+    void MeshComponent::SetCastShadowsEnabled(bool InCastShadowsEnabled)
+    {
+        m_CanCastShadows = InCastShadowsEnabled;
     }
 
     void MeshComponent::SetShaderHandle(const ShaderHandle& InShaderHandle)

@@ -63,4 +63,10 @@ namespace Mint::Core
 
         m_CurrentCamera = WeakCamera;
     }
+
+    void CameraManager::UpdateSceneContext()
+    {
+        m_SceneContext.CameraPosition = GetCameraPosition();
+        m_SceneContext.ViewProjectionMat = GetViewProjectionMatrix();
+    }
 }

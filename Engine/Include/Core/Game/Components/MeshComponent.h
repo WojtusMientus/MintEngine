@@ -22,7 +22,7 @@ namespace Mint::Core
             void Init(GameObject* InGameObject) override;
             void Shutdown() override;
 
-            void UseMaterial();
+            void BindMaterial(const Shader* InShader);
 
 
             NO_DISCARD FORCEINLINE ModelHandle GetModelHandle() const
@@ -33,18 +33,23 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE const Model* GetModel() const
                 { return ModelManager::GetModel(m_ModelHandle); }
 
+            NO_DISCARD FORCEINLINE bool CanCastShadows() const { return m_CanCastShadows; }
+
             NO_DISCARD FORCEINLINE Material* GetMaterial()
                 { CHECK(m_Material.get() != nullptr); return m_Material.get(); }
             NO_DISCARD FORCEINLINE const Material* GetMaterial() const
                 { CHECK(m_Material.get() != nullptr); return m_Material.get(); }
 
-            void SetModelHandle(const ModelHandle& InModelHandle);
-            void SetShaderHandle(const ShaderHandle& InShaderHandle);
 
+            void SetModelHandle(const ModelHandle& InModelHandle);
+            void SetCastShadowsEnabled(bool InCastShadowsEnabled);
+            void SetShaderHandle(const ShaderHandle& InShaderHandle);
 
         private:
 
             ModelHandle m_ModelHandle = ModelHandle::Cube;
+            bool m_CanCastShadows = true;
+
             TUniquePtr<Material> m_Material = nullptr;
     };
 }

@@ -1,9 +1,9 @@
 ﻿
 #include "Core/Game/Scene/SceneManager.h"
-
-#include "Core/Game/Components/MeshComponent.h"
-#include "../../../../Include/Core/Game/Components/Test/RotatingComponentTest.h"
-#include "../../../../Include/Core/Game/Components/Test/SineMovementComponent.h"
+#include "Core/Assets/Scenes/Management/SceneMetaData.h"
+#include "Core/Assets/Scenes/Management/SceneRegistry.h"
+#include "Core/Game/Utility/GameDelegates.h"
+#include "Core/Utilities/Serialization/SceneSerializer.h"
 
 
 namespace Mint::Core
@@ -13,8 +13,6 @@ namespace Mint::Core
         ISubsystem<SceneManager>::Init();
 
         m_CurrentScene = std::make_unique<Scene>();
-        CHECK(m_CurrentScene.get() != nullptr);
-
         m_CurrentScene->Init();
     }
 
@@ -22,7 +20,7 @@ namespace Mint::Core
     {
         ISubsystem<SceneManager>::PostInit();
 
-        if (!IsCurrentSceneValid())
+        if (!IsValidRaw(m_CurrentScene.get()))
         {
             return;
         }
@@ -32,7 +30,7 @@ namespace Mint::Core
         CurrentScene->PostInit();
         CurrentScene->SetState(SceneState::Editing);
 
-        CreateTestScene();
+        BindCallbacks();
     }
 
     void SceneManager::PreUpdate()
@@ -56,18 +54,17 @@ namespace Mint::Core
             return;
         }
 
-        Scene* CurrentScene = m_CurrentScene.get();
+        Scene& CurrentScene = *m_CurrentScene.get();
 
-
-        if (CurrentScene->IsPlaying())
+        if (CurrentScene.IsPlaying())
         {
-            CurrentScene->Tick(InDeltaTime);
-            CurrentScene->LateTick();
+            CurrentScene.Tick(InDeltaTime);
+            CurrentScene.LateTick();
         }
-        else if (CurrentScene->IsEditing())
+        else if (CurrentScene.IsEditing())
         {
-            CurrentScene->Update(InDeltaTime);
-            CurrentScene->PostUpdate();
+            CurrentScene.Update(InDeltaTime);
+            CurrentScene.PostUpdate();
         }
     }
 
@@ -83,7 +80,54 @@ namespace Mint::Core
         m_CurrentScene.get()->Shutdown();
     }
 
-    void SceneManager::HandleGameStart()
+    void SceneManager::BindCallbacks()
+    {
+        GameDelegates::OnWorldPreInitPlay.BindRaw(this, &SceneManager::HandleOnGamePreInit);
+        GameDelegates::OnWorldPreEndPlay.BindRaw(this, &SceneManager::HandleOnGamePreEndPlay);
+    }
+
+    void SceneManager::SaveScene()
+    {
+        if (!IsCurrentSceneValid())
+        {
+            return;
+        }
+
+        const SceneMetaData& CurrentSceneMetaData = SceneRegistry::GetSceneMetaData(m_CurrentScene.get()->GetID());
+        SceneSerializer::Serialize(m_CurrentScene.get(), CurrentSceneMetaData.Path);
+    }
+
+    void SceneManager::LoadScene(const SceneMetaData& InMetaData)
+    {
+        if (!IsValidRaw(m_CurrentScene.get()))
+        {
+            return;
+        }
+
+        bool IsScenePlaying = m_CurrentScene.get()->IsPlayLifecycleActive();
+
+        OnSceneDeletionStart.Broadcast();
+        m_CurrentScene->DestroyScene();
+        OnSceneDeletionEnd.Broadcast();
+
+        SceneSerializer::Deserialize(m_CurrentScene.get(), InMetaData.Path);
+        OnSceneLoaded.Broadcast();
+
+        if (IsScenePlaying)
+        {
+            Scene& CurrentScene = *m_CurrentScene.get();
+
+            CurrentScene.SetState(SceneState::PendingInitPlay);
+            CurrentScene.InitPlay();
+
+            CurrentScene.SetState(SceneState::PendingStartPlay);
+            CurrentScene.StartPlay();
+
+            CurrentScene.SetState(SceneState::Playing);
+        }
+    }
+
+    void SceneManager::HandleOnGamePreInit()
     {
         if (!IsCurrentSceneValid())
         {
@@ -94,14 +138,16 @@ namespace Mint::Core
 
         CurrentScene->SetState(SceneState::PendingInitPlay);
         CurrentScene->InitPlay();
+        GameDelegates::OnWorldInitPlay.Broadcast();
 
         CurrentScene->SetState(SceneState::PendingStartPlay);
         CurrentScene->StartPlay();
+        GameDelegates::OnWorldStartPlay.Broadcast();
 
         CurrentScene->SetState(SceneState::Playing);
     }
 
-    void SceneManager::HandleGameEnd()
+    void SceneManager::HandleOnGamePreEndPlay()
     {
         if (!IsCurrentSceneValid())
         {
@@ -110,138 +156,14 @@ namespace Mint::Core
 
         Scene* CurrentScene = m_CurrentScene.get();
 
+        GameDelegates::OnWorldEndPlay.Broadcast();
         CurrentScene->SetState(SceneState::ExitingPlay);
         CurrentScene->EndPlay();
 
+        GameDelegates::OnWorldPostEndPlay.Broadcast();
+
         CurrentScene->SetState(SceneState::Editing);
-    }
 
-    void SceneManager::CreateTestScene()
-    {
-        if (!m_CurrentScene.get())
-        {
-            return;
-        }
-
-        m_TestWeakObject1 = m_CurrentScene.get()->AddGameObject();
-
-        if (!m_TestWeakObject1.IsValid())
-        {
-            return;
-        }
-
-        TWeakObjectPtr<MeshComponent> NewMeshComponent = m_TestWeakObject1.Get()->AddComponent<MeshComponent>();
-
-        if (!NewMeshComponent.IsValid())
-        {
-            return;
-        }
-
-        NewMeshComponent.Get()->SetModelHandle(ModelHandle::Sphere);
-        NewMeshComponent.Get()->SetShaderHandle(ShaderHandle::Normal);
-
-        TWeakObjectPtr<MeshComponent> OtherMeshComponent = m_TestWeakObject1.Get()->AddComponent<MeshComponent>();
-
-        if (!OtherMeshComponent.IsValid())
-        {
-            return;
-        }
-
-        OtherMeshComponent.Get()->SetModelHandle(ModelHandle::Cube);
-        OtherMeshComponent.Get()->SetShaderHandle(ShaderHandle::Normal);
-        OtherMeshComponent.Get()->SetLocalLocation(Vector3(3.0f, 0.0f, 0.0f));
-
-        TWeakObjectPtr<MeshComponent> AnotherMeshComponent = m_TestWeakObject1.Get()->AddComponent<MeshComponent>();
-
-        if (!AnotherMeshComponent.IsValid())
-        {
-            return;
-        }
-
-        AnotherMeshComponent.Get()->SetModelHandle(ModelHandle::Cylinder);
-        AnotherMeshComponent.Get()->SetShaderHandle(ShaderHandle::Default);
-        AnotherMeshComponent.Get()->SetLocalLocation(Vector3(-3.0f, 0.0f, 0.0f));
-
-        m_TestWeakObject1.Get()->AddComponent<RotatingComponentTest>();
-
-
-
-
-        m_TestWeakObject2 = m_CurrentScene.get()->AddGameObject();
-
-        if (!m_TestWeakObject2.IsValid())
-        {
-            return;
-        }
-
-        TWeakObjectPtr<MeshComponent> Mesh = m_TestWeakObject2.Get()->AddComponent<MeshComponent>();
-
-        if (!Mesh.IsValid())
-        {
-            return;
-        }
-
-        Mesh.Get()->SetModelHandle(ModelHandle::Sphere);
-        Mesh.Get()->SetShaderHandle(ShaderHandle::Normal);
-
-        TWeakObjectPtr<SineMovementComponent> SinMOvement = m_TestWeakObject2.Get()->AddComponent<SineMovementComponent>();
-
-        if (!SinMOvement.IsValid())
-        {
-            return;
-        }
-
-        SinMOvement.Get()->SetAmplitude(2);
-        SinMOvement.Get()->SetSpeed(360);
-        SinMOvement.Get()->SetStartingPosition(Vector3(7.0f, 0.0f, 0.0f));
-
-
-
-        m_TestWeakObject3 = m_CurrentScene.get()->AddGameObject();
-
-        if (!m_TestWeakObject3.IsValid())
-        {
-            return;
-        }
-
-        TWeakObjectPtr<MeshComponent> OtherMesh = m_TestWeakObject3.Get()->AddComponent<MeshComponent>();
-
-        if (!OtherMesh.IsValid())
-        {
-            return;
-        }
-
-        OtherMesh.Get()->SetModelHandle(ModelHandle::Cube);
-        OtherMesh.Get()->SetShaderHandle(ShaderHandle::Default);
-
-        TWeakObjectPtr<SineMovementComponent> Sin = m_TestWeakObject3.Get()->AddComponent<SineMovementComponent>();
-
-        if (!Sin.IsValid())
-        {
-            return;
-        }
-
-        Sin.Get()->SetAmplitude(3);
-        Sin.Get()->SetSpeed(180);
-        Sin.Get()->SetStartingPosition(Vector3(-7.0f, 0.0f, 0.0f));
-        Sin.Get()->SetAxis(Vec3::Forward);
-
-
-        m_TestWeakObject4 = m_CurrentScene.get()->AddGameObject();
-
-        if (!m_TestWeakObject4.IsValid())
-        {
-            return;
-        }
-
-        m_TestWeakObject4.Get()->SetWorldLocation(Vector3(0.0f, 5.0f, 0.0f));
-        TWeakObjectPtr<MeshComponent> LastMeshComponent = m_TestWeakObject4.Get()->AddComponent<MeshComponent>();
-
-        if (!LastMeshComponent.IsValid())
-        {
-            return;
-        }
-
-        LastMeshComponent.Get()->SetModelHandle(ModelHandle::Sphere);
+        LoadScene(SceneMetaData::MainScene);
     }
 }

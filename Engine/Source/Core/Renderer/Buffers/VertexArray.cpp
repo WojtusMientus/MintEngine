@@ -1,16 +1,12 @@
 ﻿
 #include "Core/Renderer/Buffers/VertexArray.h"
-#include "../../../../Include/Core/Renderer/Vertex.h"
+#include "Core/Renderer/Utilities/Vertex.h"
 #include "Core/Renderer/Buffers/VertexBuffer.h"
 #include "glad/glad.h"
 
 
 namespace Mint::Core
 {
-    VertexArray::VertexArray()
-    {
-    }
-
     VertexArray::~VertexArray()
     {
         glDeleteVertexArrays(1, &m_VertexArrayID);
@@ -20,6 +16,7 @@ namespace Mint::Core
         const TSharedPtr<IndexBuffer> &InIndexBuffer)
     {
         Bind();
+
         m_VertexBuffer = InVertexBuffer;
         m_IndexBuffer = InIndexBuffer;
 
@@ -27,12 +24,13 @@ namespace Mint::Core
         m_IndexBuffer->Bind();
 
         BindVertexAttributes();
+        Unbind();
     }
 
     void VertexArray::InitBuffer()
     {
         glGenVertexArrays(1, &m_VertexArrayID);
-        Bind();
+        glBindVertexArray(m_VertexArrayID);
     }
 
     void VertexArray::Bind() const

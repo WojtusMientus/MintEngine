@@ -19,15 +19,14 @@ namespace Mint::Core
             void PostInit() override;
             void Shutdown() override;
 
-            void InitPlay() override;
-            void EndPlay() override;
-
             void SetCameraType(CameraType InCameraType);
 
             void SetPerspectiveCameraFOV(float32 InFOVDegrees);
+            void SetPerspectiveCameraAspectRatio(const Vector2& InAspectRatio);
             void SetPerspectiveCameraWidth(float32 InWidth);
             void SetPerspectiveCameraHeight(float32 InHeight);
 
+            void SetOrthoSize(const Vector2& InSize);
             void SetOrthoCameraWidth(float32 InWidth);
             void SetOrthoCameraHeight(float32 InHeight);
 
@@ -56,8 +55,9 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE uint32 GetPriority() const { return m_Priority; }
 
             void SetCameraEnabled(bool InIsEnabled);
-            NO_DISCARD FORCEINLINE bool IsEnabled() const { return m_IsEnabled && !IsPendingDestroy() &&
+            NO_DISCARD FORCEINLINE bool IsCameraEnabled() const { return m_IsEnabled && !IsPendingDestroy() &&
                 (IsInitialized() || IsActive()); }
+            NO_DISCARD FORCEINLINE bool IsCameraEnabledRaw() const { return m_IsEnabled; }
 
 
             static constexpr uint32 EditorCameraPriority = UINT_MAX;
@@ -66,7 +66,7 @@ namespace Mint::Core
 
             Camera m_Camera = Camera();
             uint32 m_Priority = DefaultCameraPriority;
-            bool m_IsEnabled = false;
+            bool m_IsEnabled = true;
 
             inline static uint32 DefaultCameraPriority = 1;
     };

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "ShaderProperty.h"
+#include "MaterialProperty.h"
 #include "Core/Assets/Shaders/Management/ShaderHandle.h"
 #include "Core/Assets/Shaders/Management/ShaderManager.h"
 #include "Core/Utilities/Core.h"
@@ -20,7 +20,7 @@ namespace Mint::Core
             ~Material() = default;
 
             void Init(const ShaderHandle& InHandle);
-            void Bind();
+            void Bind(const Shader* InShader);
             void RecreateProperties();
             void ClearProperties();
 
@@ -39,7 +39,11 @@ namespace Mint::Core
 
             void SetTextureProperty(const String& InPropertyName, const TextureHandle& InValue);
 
-            NO_DISCARD TArray<IShaderProperty*> GetPropertiesRaw();
+            template <typename PropertyClass, typename ValueType>
+            void SetPropertyValue(const String& InPropertyName, MaterialPropertyType InPropertyType, ValueType InValue);
+
+
+            NO_DISCARD TArray<IMaterialProperty*> GetPropertiesRaw();
 
             NO_DISCARD FORCEINLINE ShaderHandle GetShaderHandle() const
                 { return m_ShaderHandle; }
@@ -47,39 +51,20 @@ namespace Mint::Core
                 { return ShaderManager::GetShader(m_ShaderHandle); }
 
 
-
         private:
 
-            template <typename PropertyClass, typename ValueType>
-            void SetPropertyInternal(const String& InPropertyName, ShaderPropertyType InPropertyType, ValueType InValue);
-
-            template <typename PropertyClass, typename ValueType>
-            void SetPropertyInternalConst(const String& InPropertyName, ShaderPropertyType InPropertyType, const ValueType& InValue);
-
             template <typename PropertyClass>
-            PropertyClass* FindProperty(const String& InPropertyName, ShaderPropertyType InPropertyType);
+            PropertyClass* FindProperty(const String& InPropertyName, MaterialPropertyType InPropertyType);
 
-            ShaderHandle m_ShaderHandle = ShaderHandle::Default;
-            TArray<TUniquePtr<IShaderProperty>> m_ShaderProperties;
+            ShaderHandle m_ShaderHandle = ShaderHandle::Lit;
+            TArray<TUniquePtr<IMaterialProperty>> m_MaterialProperties;
     };
 
     template<typename PropertyClass, typename ValueType>
-    void Material::SetPropertyInternal(const String& InPropertyName, ShaderPropertyType InPropertyType,
+    void Material::SetPropertyValue(const String& InPropertyName, MaterialPropertyType InPropertyType,
         ValueType InValue)
     {
-        static_assert(std::is_base_of_v<IShaderProperty, PropertyClass>,
-            "PropertyClass must be a subclass of IShaderProperty");
-
-        PropertyClass* ShaderProperty = FindProperty<PropertyClass>(InPropertyName, InPropertyType);
-        ASSERT_MESSAGE_RETURN(ShaderProperty != nullptr, "Couldn't find shader property - {}",  InPropertyName);
-        ShaderProperty->SetPropertyValue(InValue);
-    }
-
-    template<typename PropertyClass, typename ValueType>
-    void Material::SetPropertyInternalConst(const String& InPropertyName, ShaderPropertyType InPropertyType,
-        const ValueType& InValue)
-    {
-        static_assert(std::is_base_of_v<IShaderProperty, PropertyClass>,
+        static_assert(std::is_base_of_v<IMaterialProperty, PropertyClass>,
             "PropertyClass must be a subclass of IShaderProperty");
 
         PropertyClass* ShaderProperty = FindProperty<PropertyClass>(InPropertyName, InPropertyType);
@@ -88,15 +73,15 @@ namespace Mint::Core
     }
 
     template<typename PropertyClass>
-    PropertyClass* Material::FindProperty(const String &InPropertyName, ShaderPropertyType InPropertyType)
+    PropertyClass* Material::FindProperty(const String &InPropertyName, MaterialPropertyType InPropertyType)
     {
-        for (int32 Index = 0; Index < m_ShaderProperties.Num(); Index++)
+        for (int32 Index = 0; Index < m_MaterialProperties.Num(); Index++)
         {
-            IShaderProperty* CurrentProperty = m_ShaderProperties[Index].get();
+            IMaterialProperty* CurrentProperty = m_MaterialProperties[Index].get();
 
             if (CurrentProperty->GetName() == InPropertyName && CurrentProperty->GetPropertyType() == InPropertyType)
             {
-                return dynamic_cast<PropertyClass*>(CurrentProperty);
+                return static_cast<PropertyClass*>(CurrentProperty);
             }
         }
         return nullptr;

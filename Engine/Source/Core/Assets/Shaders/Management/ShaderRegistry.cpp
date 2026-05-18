@@ -22,7 +22,7 @@ namespace Mint::Core
         const ShaderHandle &InShaderHandle)
     {
         CHECK_MESSAGE(Get().m_ShaderRegistry.contains(InShaderHandle.GetID()), "Cannot Find Shader!");
-        return Get().m_ShaderRegistry[InShaderHandle.GetID()].Properties;
+        return Get().m_ShaderRegistry[InShaderHandle.GetID()].MaterialProperties;
     }
 
     TArray<const ShaderMetaData *> ShaderRegistry::GetAllShadersMetaData()
@@ -40,8 +40,8 @@ namespace Mint::Core
 
     void ShaderRegistry::RegisterDefaultEngineShaders()
     {
-        AddShaderToRegistry(ShaderMetaData::Default);
-        ShaderHandle::Default = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Default);
+        AddShaderToRegistry(ShaderMetaData::Lit);
+        ShaderHandle::Lit = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Lit);
 
         AddShaderToRegistry(ShaderMetaData::Unlit);
         ShaderHandle::Unlit = ShaderHandle::CreateHandleFromMetaData(ShaderMetaData::Unlit);

@@ -26,7 +26,7 @@ namespace Mint::Core
     {
         if (!Get().m_LoadedShaders.contains(InShaderHandle.GetID()))
         {
-            return ShaderHandle::Default;
+            return ShaderHandle::Lit;
         }
 
         return InShaderHandle;

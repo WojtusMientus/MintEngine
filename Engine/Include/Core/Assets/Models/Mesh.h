@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "../../Renderer/Vertex.h"
+#include "../../Renderer/Utilities/Vertex.h"
 #include "Core/Renderer/Buffers/IndexBuffer.h"
 #include "Core/Renderer/Buffers/VertexArray.h"
 #include "Core/Renderer/Buffers/VertexBuffer.h"

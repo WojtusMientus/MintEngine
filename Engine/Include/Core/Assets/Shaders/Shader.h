@@ -1,6 +1,8 @@
 ﻿#pragma once
 
+#include "ShaderUniformBinding.h"
 #include "Core/Utilities/Core.h"
+#include "Management/ShaderHandle.h"
 
 
 namespace Mint::Core
@@ -9,6 +11,10 @@ namespace Mint::Core
     {
         String VertexShaderCode;
         String FragmentShaderCode;
+
+        ShaderHandle Handle;
+
+        TArray<UniformBindingType> UniformBindings;
     };
 
     class Shader
@@ -20,8 +26,11 @@ namespace Mint::Core
             ~Shader();
 
             void InitShader(const ShaderInitData& InShaderInitData);
+            void InitUniformBindings(const TArray<UniformBindingType>& InUniformBindingTypes);
 
             void Use() const;
+
+            void UploadUniforms(const RenderContext& InRenderContext) const;
 
             void SetUniformInt(const String& InUniformName, int32 InValue) const;
             void SetUniformInt(int32 InUniformLocation, int32 InValue) const;
@@ -44,6 +53,9 @@ namespace Mint::Core
             void SetUniformMatrix4f(const String& InUniformName, const Matrix4& InMatrix) const;
             void SetUniformMatrix4f(int32 InUniformLocation, const Matrix4& InMatrix) const;
 
+            NO_DISCARD FORCEINLINE uint32 GetHandleID() const { return m_Handle.GetID(); }
+
+            NO_DISCARD int32 GetUniformLocation(const String& InUniformName) const;
 
         private:
 
@@ -55,11 +67,10 @@ namespace Mint::Core
 
             NO_DISCARD const char* GetShaderName(uint32 /* GLenum */ InShaderType) const;
 
-            NO_DISCARD int32 GetUniformLocation(const String& InUniformName) const;
 
             uint32 m_ShaderID = 0;
+            ShaderHandle m_Handle = ShaderHandle::Lit;
 
-
-            friend class IShaderProperty;
+            TArray<TUniquePtr<IUniformBinding>> m_UniformBindings;
     };
 }

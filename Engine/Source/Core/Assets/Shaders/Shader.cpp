@@ -17,11 +17,33 @@ namespace Mint::Core
         uint32 FragmentShaderID = CreateShader(GL_FRAGMENT_SHADER, InShaderInitData.FragmentShaderCode);
 
         CreateProgram(VertexShaderID, FragmentShaderID);
+
+        m_Handle = InShaderInitData.Handle;
+
+        InitUniformBindings(InShaderInitData.UniformBindings);
+    }
+
+    void Shader::InitUniformBindings(const TArray<UniformBindingType>& InUniformBindingTypes)
+    {
+        m_UniformBindings = IUniformBinding::CreateUniformBindings(InUniformBindingTypes);
+
+        for (const TUniquePtr<IUniformBinding>& CurrentBinding : m_UniformBindings)
+        {
+            CurrentBinding->Init(this);
+        }
     }
 
     void Shader::Use() const
     {
         glUseProgram(m_ShaderID);
+    }
+
+    void Shader::UploadUniforms(const RenderContext& InRenderContext) const
+    {
+        for (const TUniquePtr<IUniformBinding>& CurrentBinding : m_UniformBindings)
+        {
+            CurrentBinding->UploadBinding(this, InRenderContext);
+        }
     }
 
     void Shader::SetUniformInt(const String& InUniformName, int32 InValue) const
@@ -90,7 +112,7 @@ namespace Mint::Core
         glUniformMatrix3fv(InUniformLocation, 1, GL_FALSE, glm::value_ptr(InMatrix));
     }
 
-    void Shader::SetUniformMatrix4f(const String &InUniformName, const Matrix4 &InMatrix) const
+    void Shader::SetUniformMatrix4f(const String &InUniformName, const Matrix4& InMatrix) const
     {
         int32 UniformLocation = GetUniformLocation(InUniformName);
         SetUniformMatrix4f(UniformLocation, InMatrix);
@@ -101,7 +123,12 @@ namespace Mint::Core
         glUniformMatrix4fv(InUniformLocation, 1, GL_FALSE, glm::value_ptr(InMatrix));
     }
 
-    uint32 Shader::CreateShader(GLenum InShaderType, const String &InShaderCode)
+    int32 Shader::GetUniformLocation(const String& InUniformName) const
+    {
+        return glGetUniformLocation(m_ShaderID, InUniformName.c_str());;
+    }
+
+    uint32 Shader::CreateShader(GLenum InShaderType, const String& InShaderCode)
     {
         const char* ShaderSourceCString = InShaderCode.c_str();
 
@@ -160,10 +187,5 @@ namespace Mint::Core
             case GL_FRAGMENT_SHADER: return "Fragment Shader";
             default: return "Unknown Shader Type";
         }
-    }
-
-    int32 Shader::GetUniformLocation(const String& InUniformName) const
-    {
-        return glGetUniformLocation(m_ShaderID, InUniformName.c_str());;
     }
 }

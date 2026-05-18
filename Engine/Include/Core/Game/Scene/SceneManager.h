@@ -7,12 +7,18 @@
 
 namespace Mint::Core
 {
+    struct SceneMetaData;
+
 
     class SceneManager: public ISubsystem<SceneManager>
     {
         DEFINE_LOG_CATEGORY_OVERRIDE(SceneManager)
 
         public:
+
+            DEFINE_MULTICAST_DELEGATE(OnSceneLoaded);
+            DEFINE_MULTICAST_DELEGATE(OnSceneDeletionEnd);
+            DEFINE_MULTICAST_DELEGATE(OnSceneDeletionStart);
 
             SceneManager() = default;
             ~SceneManager() override = default;
@@ -28,23 +34,22 @@ namespace Mint::Core
                 { return TWeakObjectPtr<Scene>(m_CurrentScene.get()); }
 
             NO_DISCARD FORCEINLINE bool IsCurrentSceneValid() const
-                { return IsValidRaw(m_CurrentScene.get()); }
+                { return IsValidRaw(m_CurrentScene.get()) ? m_CurrentScene.get()->IsValidSceneID() : false; }
             NO_DISCARD FORCEINLINE SceneState GetCurrentSceneState() const
                 { return IsCurrentSceneValid() ? m_CurrentScene.get()->GetCurrentSceneState() : SceneState::None; }
 
+            void BindCallbacks();
+
+            void SaveScene();
+            void LoadScene(const SceneMetaData& InMetaData);
+
+
         private:
 
-            void HandleGameStart();
-            void HandleGameEnd();
+            void HandleOnGamePreInit();
+            void HandleOnGamePreEndPlay();
 
-            void CreateTestScene();
 
             TUniquePtr<Scene> m_CurrentScene;
-
-            TWeakObjectPtr<GameObject> m_TestWeakObject1;
-            TWeakObjectPtr<GameObject> m_TestWeakObject2;
-            TWeakObjectPtr<GameObject> m_TestWeakObject3;
-            TWeakObjectPtr<GameObject> m_TestWeakObject4;
-            float32 m_RotationDegreesY;
     };
 }

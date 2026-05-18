@@ -15,14 +15,12 @@ namespace Mint::Core
     struct PerspectiveCameraProperties
     {
         float32 FOV = 75;
-        float32 Width = 1600;
-        float32 Height = 900;
+        Vector2 AspectRatio = Vector2(16, 9);
     };
 
     struct OrthographicCameraProperties
     {
-        float32 Width = 20;
-        float32 Height = 20;
+        Vector2 Size = Vector2(20, 20);
     };
 
     struct CameraProperties
@@ -48,9 +46,11 @@ namespace Mint::Core
             void SetCameraType(CameraType InCameraType);
 
             void SetCameraFOV(float32 InFOVDegrees);
+            void SetCameraAspectRatio(const Vector2& InAspectRatio);
             void SetPerspectiveCameraWidth(float32 InWidth);
             void SetPerspectiveCameraHeight(float32 InHeight);
 
+            void SetOrthoCameraSize(const Vector2& InSize);
             void SetOrthoCameraWidth(float32 InWidth);
             void SetOrthoCameraHeight(float32 InHeight);
 

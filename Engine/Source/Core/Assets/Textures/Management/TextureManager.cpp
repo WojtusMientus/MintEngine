@@ -3,6 +3,7 @@
 #include "Core/Assets/Textures/Management/TextureHandle.h"
 #include "Core/Assets/Textures/Management/TextureLoader.h"
 #include "Core/Assets/Textures/Management/TextureRegistry.h"
+#include "Core/Game/Object/ObjectUtils.h"
 
 
 namespace Mint::Core
@@ -51,5 +52,31 @@ namespace Mint::Core
     bool TextureManager::IsLoaded(const TextureHandle& InTextureHandle)
     {
         return Get().m_LoadedTextures.contains(InTextureHandle.GetID());
+    }
+
+    void TextureManager::UpdateMinFiltering(TextureMinFiltering InMinFiltering)
+    {
+        for (const auto& LoadedTexturePair : m_LoadedTextures)
+        {
+            Texture* CurrentTexture = LoadedTexturePair.second.get();
+
+            if (IsValidRaw(CurrentTexture))
+            {
+                CurrentTexture->SetMinFiltering(InMinFiltering);
+            }
+        }
+    }
+
+    void TextureManager::UpdateMagFiltering(TextureMagFiltering InMagFiltering)
+    {
+        for (const auto& LoadedTexturePair : m_LoadedTextures)
+        {
+            Texture* CurrentTexture = LoadedTexturePair.second.get();
+
+            if (IsValidRaw(CurrentTexture))
+            {
+                CurrentTexture->SetMagFiltering(InMagFiltering);
+            }
+        }
     }
 }

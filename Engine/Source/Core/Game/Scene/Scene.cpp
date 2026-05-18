@@ -373,6 +373,19 @@ namespace Mint::Core
         return WeakGameObjectReference;
     }
 
+    void Scene::DestroyScene()
+    {
+        for (const TUniquePtr<GameObject>& GameObject : m_SceneGameObjects)
+        {
+            if (IsValidRaw(GameObject.get()))
+            {
+                GameObject->Destroy();
+            }
+        }
+
+        ResolvePendingDestroyObjects();
+    }
+
     void Scene::MarkObjectsPendingForInitGame()
     {
         for (const TUniquePtr<GameObject>& CurrentGameObject: m_SceneGameObjects)

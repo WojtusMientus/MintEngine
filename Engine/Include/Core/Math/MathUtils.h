@@ -43,6 +43,20 @@ namespace Mint::Core
         inline static Vector4 One = Vector4(1.0f);
     };
 
+    struct Color
+    {
+        inline static Vector3 White = Vector3(1.0f);
+        inline static Vector3 Black = Vector3(0.0f);
+
+        inline static Vector3 Red = Vector3(1.0f, 0.0f, 0.0f);
+        inline static Vector3 Green = Vector3(0.0f, 1.0f, 0.0f);
+        inline static Vector3 Blue = Vector3(0.0f, 0.0f, 1.0f);
+
+        inline static Vector3 Yellow = Vector3(1.0f, 1.0f, 0.0f);
+        inline static Vector3 Cyan = Vector3(0.0f, 1.0f, 1.0f);
+        inline static Vector3 Magenta = Vector3(1.0f, 0.0f, 1.0f);
+    };
+
 
     struct Mat4
     {
@@ -64,11 +78,18 @@ namespace Mint::Core
 
         NO_DISCARD FORCEINLINE static Quat InverseQuat(const Quat& InQuat) { return glm::inverse(InQuat); }
 
+
+        NO_DISCARD FORCEINLINE static Matrix3 TransposeMatrix(const Matrix3& InMatrix) { return glm::transpose(InMatrix); }
+        NO_DISCARD FORCEINLINE static Matrix3 InverseMatrix(const Matrix3& InMatrix) { return glm::inverse(InMatrix); }
+
+        NO_DISCARD FORCEINLINE static Matrix4 TransposeMatrix(const Matrix4& InMatrix) { return glm::transpose(InMatrix); }
         NO_DISCARD FORCEINLINE static Matrix4 InverseMatrix(const Matrix4& InMatrix) { return glm::inverse(InMatrix); }
 
 
         NO_DISCARD FORCEINLINE static float32 Sin(float32 InDegrees) { return glm::sin(glm::radians(InDegrees)); }
         NO_DISCARD FORCEINLINE static float32 Cos(float32 InDegrees) { return glm::cos(glm::radians(InDegrees)); }
+
+        NO_DISCARD FORCEINLINE static float32 Dot(Vector3 InVector1, Vector3 InVector2) { return glm::dot(InVector1, InVector2); }
 
 
         template<typename T>
@@ -77,6 +98,10 @@ namespace Mint::Core
         NO_DISCARD FORCEINLINE static float32 Length(const T& InValue) { return glm::length(InValue); }
         template<typename T>
         NO_DISCARD FORCEINLINE static float32 LengthSquared(const T& InValue) { return glm::length2(InValue); }
+
+
+        NO_DISCARD FORCEINLINE static Matrix4 LookAt(const Vector3& InPosition, const Vector3& InTarget, const Vector3& InUpVector)
+            { return glm::lookAt(InPosition, InTarget, InUpVector); }
 
 
 
@@ -89,10 +114,15 @@ namespace Mint::Core
         template <typename T>
         NO_DISCARD FORCEINLINE static T Min(const T& FirstValue, const T& SecondValue) { return glm::min(FirstValue, SecondValue); }
 
+        NO_DISCARD FORCEINLINE static int32 Pow(int32 InValue, int32 InPower) { return glm::pow(InValue, InPower); }
+        NO_DISCARD FORCEINLINE static float32 Pow(float32 InValue, float32 InPower) { return glm::pow(InValue, InPower); }
+
+        NO_DISCARD FORCEINLINE static int32 Round(int32 InValue) { return glm::round(InValue); }
+        NO_DISCARD FORCEINLINE static float32 Round(float32 InValue) { return glm::round(InValue); }
 
 
         NO_DISCARD FORCEINLINE static Quat AngleAxis(const Vector3& InAxis, float32 InDegreesAngle)
-        { return glm::angleAxis(glm::radians(InDegreesAngle), Normalize(InAxis));  }
+        { return glm::angleAxis(glm::radians(InDegreesAngle), InAxis);  }
 
 
 
@@ -101,6 +131,9 @@ namespace Mint::Core
 
         NO_DISCARD FORCEINLINE static Quat QuatFromRadians(const Vector3& InRotationRadians)
             { return Quat(InRotationRadians); }
+
+
+        NO_DISCARD FORCEINLINE static int32 ToInt(const String& InString)  { return std::stoi(InString); }
 
     };
 }

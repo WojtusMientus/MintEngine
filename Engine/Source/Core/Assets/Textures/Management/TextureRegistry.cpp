@@ -38,6 +38,27 @@ namespace Mint::Core
 
         AddTextureToRegistry(TextureMetaData::DefaultSpecular);
         TextureHandle::DefaultSpecular = TextureHandle::CreateHandleFromMetaData(TextureMetaData::DefaultSpecular);
+
+
+        AddTextureToRegistry(TextureMetaData::BrickAlbedo);
+        TextureHandle::BrickAlbedo = TextureHandle::CreateHandleFromMetaData(TextureMetaData::BrickAlbedo);
+
+        AddTextureToRegistry(TextureMetaData::BrickSpecular);
+        TextureHandle::BrickSpecular = TextureHandle::CreateHandleFromMetaData(TextureMetaData::BrickSpecular);
+
+
+        AddTextureToRegistry(TextureMetaData::StoneAlbedo);
+        TextureHandle::StoneAlbedo = TextureHandle::CreateHandleFromMetaData(TextureMetaData::StoneAlbedo);
+
+        AddTextureToRegistry(TextureMetaData::StoneSpecular);
+        TextureHandle::StoneSpecular = TextureHandle::CreateHandleFromMetaData(TextureMetaData::StoneSpecular);
+
+
+        AddTextureToRegistry(TextureMetaData::CrateAlbedo);
+        TextureHandle::CrateAlbedo = TextureHandle::CreateHandleFromMetaData(TextureMetaData::CrateAlbedo);
+
+        AddTextureToRegistry(TextureMetaData::CrateSpecular);
+        TextureHandle::CrateSpecular = TextureHandle::CreateHandleFromMetaData(TextureMetaData::CrateSpecular);
     }
 
     void TextureRegistry::AddTextureToRegistry(const TextureMetaData &InTextureMetaData)

@@ -59,5 +59,4 @@ namespace Mint::Core
         Paths::Models::Cylinder,
         AssetLoadContext::Engine
     };
-
 }
