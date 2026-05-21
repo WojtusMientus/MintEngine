@@ -34,6 +34,7 @@ namespace Mint::Core
     void SceneRegistry::RegisterDefaultEngineScenes()
     {
         AddSceneToRegistry(SceneMetaData::MainScene);
+        AddSceneToRegistry(SceneMetaData::StartScene);
         AddSceneToRegistry(SceneMetaData::WinScene);
         AddSceneToRegistry(SceneMetaData::LoseScene);
     }

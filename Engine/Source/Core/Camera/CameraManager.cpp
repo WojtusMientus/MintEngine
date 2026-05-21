@@ -1,5 +1,7 @@
 ﻿
 #include "Core/Camera/CameraManager.h"
+
+#include "Core/Game/Scene/SceneManager.h"
 #include "Core/Utilities/ArrayUtils.h"
 
 

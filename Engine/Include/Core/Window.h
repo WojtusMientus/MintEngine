@@ -17,15 +17,6 @@ namespace Mint::Core
         bool bVsync = false;
     };
 
-    // struct ViewportProperties
-    // {
-    //     int32 StartX = 0;
-    //     int32 StartY = 0;
-    //
-    //     int32 Width = 1600;
-    //     int32 Height = 900;
-    // };
-
 
     /**
      *
@@ -67,15 +58,8 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE uint32 GetWindowHeight() const
                 { return m_WindowProperties.Height; }
 
-            // NO_DISCARD FORCEINLINE uint32 GetViewportWidth() const
-            //     { return m_ViewportProperties.Width; }
-            // NO_DISCARD FORCEINLINE uint32 GetViewportHeight() const
-            //     { return m_ViewportProperties.Height; }
-
             NO_DISCARD FORCEINLINE const WindowProperties& GetWindowProperties() const
                 { return m_WindowProperties; }
-            // NO_DISCARD FORCEINLINE const ViewportProperties& GetViewportProperties() const
-            //     { return m_ViewportProperties; }
 
 
             NO_DISCARD FORCEINLINE bool IsVsync() const
@@ -119,7 +103,6 @@ namespace Mint::Core
             GLFWmonitor* m_MainMonitor = nullptr;
 
             WindowProperties m_WindowProperties;
-            // ViewportProperties m_ViewportProperties;
 
             bool m_IsCursorEnabled = true;
     };

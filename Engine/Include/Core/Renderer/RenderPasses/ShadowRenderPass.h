@@ -14,13 +14,13 @@ namespace Mint::Core
     {
         uint32 Resolution = 2048;
 
-        float32 DistanceFromCenter = 70.0f;
+        float32 DistanceFromCenter = 160.0f;
 
-        float32 OrthoHalfSize = 20.0f;
+        float32 OrthoHalfSize = 100.0f;
         float32 NearPlane = 0.1f;
-        float32 FarPlane = 100.0f;
+        float32 FarPlane = 240.0f;
 
-        float32 Bias = 0.005f;
+        float32 Bias = -0.0005f;
         int32 RadiusPCF = 1;
     };
 

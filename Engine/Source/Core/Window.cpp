@@ -8,9 +8,7 @@
 
 namespace Mint::Core
 {
-    Window::Window(const WindowProperties& InWindowProperties): m_WindowProperties(InWindowProperties)
-    {
-    }
+    Window::Window(const WindowProperties& InWindowProperties): m_WindowProperties(InWindowProperties) {}
 
     void Window::SetVsync(bool InVsync)
     {
@@ -59,6 +57,11 @@ namespace Mint::Core
         MT_LOG_INFO("Init");
 
         BindGLFWCallbacks();
+
+        if (glfwRawMouseMotionSupported())
+        {
+            glfwSetInputMode(m_MainWindow, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+        }
     }
 
     void Window::Update(float32 InDeltaTime)

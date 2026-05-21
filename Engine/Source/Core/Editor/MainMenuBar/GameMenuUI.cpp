@@ -30,6 +30,7 @@ namespace Mint::Core
 
         if (ImGui::MenuItem("Play"))
         {
+
             EventQueue::Get().EnqueueStaticMulticast(&GameDelegates::OnWorldPreInitPlay);
         }
     }

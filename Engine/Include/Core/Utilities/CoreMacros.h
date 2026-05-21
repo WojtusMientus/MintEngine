@@ -10,6 +10,8 @@
 #define FORCEINLINE __forceinline
 #define BIT(x) (1u << (x))
 
+#define STRINGIFY(x) #x
+
 #define INVALID_INDEX (-1)
 
 #define INVALID_ID 0

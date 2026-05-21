@@ -11,7 +11,6 @@ namespace YAML
 
 namespace Mint::Core
 {
-    class GameObject;
     class PointLightComponent;
 
     class PointLightComponentSerializer

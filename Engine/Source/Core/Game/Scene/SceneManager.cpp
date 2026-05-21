@@ -3,6 +3,7 @@
 #include "Core/Assets/Scenes/Management/SceneMetaData.h"
 #include "Core/Assets/Scenes/Management/SceneRegistry.h"
 #include "Core/Game/Utility/GameDelegates.h"
+#include "Core/Requirements/Managers/SphereCollisionManager.h"
 #include "Core/Utilities/Serialization/SceneSerializer.h"
 
 
@@ -58,8 +59,14 @@ namespace Mint::Core
 
         if (CurrentScene.IsPlaying())
         {
+            CurrentScene.ResolvePendingInit();
+
             CurrentScene.Tick(InDeltaTime);
             CurrentScene.LateTick();
+
+            SphereCollisionManager::Get().Update(InDeltaTime);
+
+            CurrentScene.ResolvePendingDestroy();
         }
         else if (CurrentScene.IsEditing())
         {
@@ -135,6 +142,7 @@ namespace Mint::Core
         }
 
         Scene* CurrentScene = m_CurrentScene.get();
+        m_StartingSceneID = CurrentScene->GetID();
 
         CurrentScene->SetState(SceneState::PendingInitPlay);
         CurrentScene->InitPlay();
@@ -164,6 +172,6 @@ namespace Mint::Core
 
         CurrentScene->SetState(SceneState::Editing);
 
-        LoadScene(SceneMetaData::MainScene);
+        LoadScene(SceneRegistry::Get().GetSceneMetaData(m_StartingSceneID));
     }
 }

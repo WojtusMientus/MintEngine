@@ -51,5 +51,6 @@ namespace Mint::Core
 
 
             TUniquePtr<Scene> m_CurrentScene;
+            uint32 m_StartingSceneID = 0;
     };
 }

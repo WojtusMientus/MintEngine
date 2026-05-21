@@ -59,6 +59,10 @@ namespace Mint::Core
 
         AddTextureToRegistry(TextureMetaData::CrateSpecular);
         TextureHandle::CrateSpecular = TextureHandle::CreateHandleFromMetaData(TextureMetaData::CrateSpecular);
+
+        AddTextureToRegistry(TextureMetaData::StartGame);
+        AddTextureToRegistry(TextureMetaData::WinGame);
+        AddTextureToRegistry(TextureMetaData::LoseGame);
     }
 
     void TextureRegistry::AddTextureToRegistry(const TextureMetaData &InTextureMetaData)

@@ -2,6 +2,7 @@
 
 #include "Core/Assets/Utilities/AssetEnums.h"
 #include "Core/Utilities/Constants.h"
+#include "Core/Utilities/Constants.h"
 
 
 namespace Mint::Core
@@ -31,6 +32,10 @@ namespace Mint::Core
 
         static TextureMetaData CrateAlbedo;
         static TextureMetaData CrateSpecular;
+
+        static TextureMetaData StartGame;
+        static TextureMetaData WinGame;
+        static TextureMetaData LoseGame;
     };
 
     inline TextureMetaData TextureMetaData::DefaultAlbedo = {
@@ -102,6 +107,33 @@ namespace Mint::Core
         8,
         "Crate Specular",
         Paths::Textures::Crate::Specular,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::StartGame = {
+
+        9,
+        "Start Game",
+        Paths::Textures::Game::Start,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::WinGame = {
+
+        10,
+        "Win Game",
+        Paths::Textures::Game::Win,
+        TextureType::Texture2D,
+        AssetLoadContext::Engine
+    };
+
+    inline TextureMetaData TextureMetaData::LoseGame = {
+
+        11,
+        "Lose Game",
+        Paths::Textures::Game::Lose,
         TextureType::Texture2D,
         AssetLoadContext::Engine
     };

@@ -37,6 +37,9 @@ namespace Mint::Core
     const char* Paths::Textures::Crate::Albedo = ENGINE_ROOT "/DefaultAssets/Textures/WoodenCrate/CrateAlbedo.png";
     const char* Paths::Textures::Crate::Specular = ENGINE_ROOT "/DefaultAssets/Textures/WoodenCrate/CrateSpecular.png";
 
+    const char* Paths::Textures::Game::Start = ENGINE_ROOT "/DefaultAssets/Textures/Game/StartImage.png";
+    const char* Paths::Textures::Game::Win = ENGINE_ROOT "/DefaultAssets/Textures/Game/WinImage.png";
+    const char* Paths::Textures::Game::Lose = ENGINE_ROOT "/DefaultAssets/Textures/Game/LoseImage.png";
 
 
     const char* Paths::Models::Quad = ENGINE_ROOT "/DefaultAssets/Models/Default/Quad.obj";
@@ -47,6 +50,7 @@ namespace Mint::Core
 
 
     const char* Paths::Scenes::Default = ENGINE_ROOT "/DefaultAssets/Scenes/DefaultScene.mint";
+    const char* Paths::Scenes::Start = ENGINE_ROOT "/DefaultAssets/Scenes/StartScene.mint";
     const char* Paths::Scenes::Win = ENGINE_ROOT "/DefaultAssets/Scenes/WinScene.mint";
     const char* Paths::Scenes::Lose = ENGINE_ROOT "/DefaultAssets/Scenes/LoseScene.mint";
 

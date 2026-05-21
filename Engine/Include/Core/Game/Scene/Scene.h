@@ -64,11 +64,16 @@ namespace Mint::Core
             void EnqueueComponentDestroy(const TWeakObjectPtr<IComponent>& InComponent);
             void EnqueueObjectDestroy(const TWeakObjectPtr<GameObject>& InObject);
 
+            void ResolvePendingInit();
+
             void ResolvePendingInitObjects();
             void ResolvePendingInitComponents();
 
             void ResolvePendingStartObjects();
             void ResolvePendingStartComponents();
+
+
+            void ResolvePendingDestroy();
 
             void ResolvePendingDestroyObjects();
             void ResolvePendingDestroyComponents();
@@ -104,6 +109,11 @@ namespace Mint::Core
             void DestroyScene();
 
             void MarkObjectsPendingForInitGame();
+            void ClearPendingQueues();
+
+            template<typename T>
+            void ClearQueue(TQueue<T>& InQueueToEmpty);
+
 
             int32 FindGameObjectIndex(const TWeakObjectPtr<GameObject>& InGameObjectToFind);
             void RemoveGameObjectFromScene(const TWeakObjectPtr<GameObject>& InGameObject);
@@ -142,4 +152,13 @@ namespace Mint::Core
             friend class HierarchyPanel;
             friend class SceneSerializer;
     };
+
+    template<typename T>
+    void Scene::ClearQueue(TQueue<T>& InQueueToEmpty)
+    {
+        while (!InQueueToEmpty.empty())
+        {
+            InQueueToEmpty.pop();
+        }
+    }
 }

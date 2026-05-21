@@ -21,6 +21,20 @@ namespace Mint::Core
             QueuedEvent() = default;
             ~QueuedEvent() override = default;
 
+            template<typename Object, typename... CallArgs>
+            QueuedEvent(Object* InObject, void(Object::*InFunctionToBind)(Args...), CallArgs&&... InCallArgs)
+            {
+                TWeakObjectPtr<Object> WeakObjectRef = TWeakObjectPtr<Object>(InObject);
+
+                m_InternalDelegateLambda = [WeakObjectRef, InFunctionToBind, InCallArgs...]()
+                {
+                    if (WeakObjectRef.IsValid())
+                    {
+                        (WeakObjectRef.Get()->*InFunctionToBind)(InCallArgs...);
+                    }
+                };
+            }
+
             template<typename... CallArgs>
             QueuedEvent(TDelegate<Args...>* InDelegatePointer, CallArgs&&... InCallArgs)
             {

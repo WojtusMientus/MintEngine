@@ -93,11 +93,23 @@ namespace Mint::Core
 
 
         template<typename T>
+        NO_DISCARD FORCEINLINE static T Lerp(const T& InFirstValue, const T& InSecondValue, float32 InValueT)
+            { return glm::mix(InFirstValue, InSecondValue, InValueT); }
+
+
+        template<typename T>
+        NO_DISCARD FORCEINLINE static T Floor(const T& InValue) { return glm::floor(InValue); }
+        template<typename T>
+        NO_DISCARD FORCEINLINE static T Ceil(const T& InValue) { return glm::ceil(InValue); }
+
+
+        template<typename T>
         NO_DISCARD FORCEINLINE static T Normalize(const T& InValue) { return glm::normalize(InValue); }
         template<typename T>
         NO_DISCARD FORCEINLINE static float32 Length(const T& InValue) { return glm::length(InValue); }
         template<typename T>
         NO_DISCARD FORCEINLINE static float32 LengthSquared(const T& InValue) { return glm::length2(InValue); }
+
 
 
         NO_DISCARD FORCEINLINE static Matrix4 LookAt(const Vector3& InPosition, const Vector3& InTarget, const Vector3& InUpVector)

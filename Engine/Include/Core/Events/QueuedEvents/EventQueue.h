@@ -17,8 +17,19 @@ namespace Mint::Core
 
             void Update(float32 InDeltaTime) override;
 
+            template<typename Object, typename... Args, typename... CallArgs>
+            void EnqueueRaw(Object* InObject, void(Object::*InFunctionToBind)(Args...),
+                CallArgs&&... InCallArgs)
+            {
+                static_assert(std::is_base_of_v<ITrackedObject, Object>, "EnqueueRaw required Objects to derive from ITracked!");
+                static_assert(sizeof...(Args) == sizeof...(CallArgs), "Argument count does not match delegate signature!");
+
+                m_InternalEventQueue.emplace(std::make_unique<QueuedEvent<Args...>>(InObject, InFunctionToBind,
+                    std::forward<CallArgs>(InCallArgs)...));
+            }
+
             template<typename... Args, typename... CallArgs>
-            void EnqueueStatic(TDelegate<Args...>* InDelegatePointer, CallArgs&&... InCallArgs)
+            void EnqueueStaticDelegate(TDelegate<Args...>* InDelegatePointer, CallArgs&&... InCallArgs)
             {
                 static_assert(sizeof...(Args) == sizeof...(CallArgs), "Argument count does not match delegate signature!");
 
@@ -34,7 +45,7 @@ namespace Mint::Core
             }
 
             template<typename Object, typename... Args, typename... CallArgs>
-            void EnqueueRaw(Object* InObject, TDelegate<Args...> Object::*InObjectDelegatePointer,
+            void EnqueueRawDelegate(Object* InObject, TDelegate<Args...> Object::*InObjectDelegatePointer,
                 CallArgs&&... InCallArgs)
             {
                 static_assert(std::is_base_of_v<ITrackedObject, Object>, "EnqueueRaw required Objects to derive from ITracked!");

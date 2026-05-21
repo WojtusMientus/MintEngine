@@ -10,7 +10,7 @@ namespace Mint::Core
 
     struct EditorCameraMovementProperties
     {
-        float32 MovementSpeed = 20.0f;
+        float32 MovementSpeed = 75.0f;
         float32 RotationSpeed = 150.0f;
     };
 

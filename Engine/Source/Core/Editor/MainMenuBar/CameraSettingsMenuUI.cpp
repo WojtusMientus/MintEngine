@@ -1,7 +1,7 @@
 ﻿
 #include "Core/Editor/MainMenuBar/CameraSettingsMenuUI.h"
-#include "../../../../Include/Core/Editor/Drawers/Components/CameraComponentDrawer.h"
-#include "../../../../Include/Core/Editor/Drawers/Components/CameraMovementComponentDrawer.h"
+#include "Core/Editor/Drawers/Components/CameraComponentDrawer.h"
+#include "Core/Editor/Drawers/Components/CameraMovementComponentDrawer.h"
 #include "Core/Game/Scene/SceneManager.h"
 #include "Core/Game/Scene/SceneUtils.h"
 #include "imgui.h"

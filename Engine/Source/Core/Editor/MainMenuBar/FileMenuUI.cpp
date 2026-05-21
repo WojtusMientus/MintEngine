@@ -37,16 +37,20 @@ namespace Mint::Core
         {
             const TArray<const SceneMetaData*> RegisteredScenes = SceneRegistry::GetAllScenesMetaData();
 
-            for (const SceneMetaData* SceneMetaData : RegisteredScenes)
+            const uint32 CurrentSceneID = SceneManager::Get().IsCurrentSceneValid() ?  SceneManager::Get().GetWeakSceneRef().Get()->GetID() : 0;
+
+            for (int32 Index = 0; Index < RegisteredScenes.Num(); Index++)
             {
-                if (!IsValidRaw(SceneMetaData))
+                if (!IsValidRaw(RegisteredScenes[Index]))
                 {
                     continue;
                 }
 
-                if (ImGui::MenuItem(SceneMetaData->Name.c_str()))
+                bool IsSelected = Index + 1 == CurrentSceneID;
+
+                if (ImGui::MenuItem(RegisteredScenes[Index]->Name.c_str(), nullptr, IsSelected))
                 {
-                    SceneManager::Get().LoadScene(*SceneMetaData);
+                    SceneManager::Get().LoadScene(*RegisteredScenes[Index]);
                 }
             }
 

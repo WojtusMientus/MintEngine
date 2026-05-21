@@ -2,6 +2,7 @@
 #include "Core/Editor/Panels/ViewportPanel.h"
 #include "Core/Renderer/Renderer.h"
 #include "imgui.h"
+#include "Core/Game/Scene/SceneManager.h"
 #include "Core/Input/InputManager.h"
 
 
@@ -17,6 +18,7 @@ namespace Mint::Core
         m_WasWindowHovered = false;
 
         // ImGuiWindowFlags PanelFlags = ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+
 
         if (ImGui::Begin(GetPanelName(), nullptr))
         {

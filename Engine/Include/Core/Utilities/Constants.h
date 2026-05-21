@@ -74,6 +74,13 @@ namespace Mint::Core
                 static const char* Albedo;
                 static const char* Specular;
             };
+
+            struct Game
+            {
+                static const char* Start;
+                static const char* Win;
+                static const char* Lose;
+            };
         };
 
         struct Models
@@ -88,6 +95,7 @@ namespace Mint::Core
         struct Scenes
         {
             static const char* Default;
+            static const char* Start;
             static const char* Win;
             static const char* Lose;
         };

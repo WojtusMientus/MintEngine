@@ -49,8 +49,12 @@ namespace Mint::Core
 
     void HierarchyPanel::DrawHierarchyObjects()
     {
-        for (const TWeakObjectPtr<GameObject>& CurrentObject: m_WeakSceneObjects)
+        int32 CurrentObjectCount = m_WeakSceneObjects.Num();
+
+        for (int32 Index = 0; Index < CurrentObjectCount; Index++)
         {
+            const TWeakObjectPtr<GameObject> CurrentObject = m_WeakSceneObjects[Index];
+
             if (!CurrentObject.IsValid())
             {
                 return;
@@ -79,6 +83,15 @@ namespace Mint::Core
                 }
                 InCurrentObject.Get()->Destroy();
             }
+            if (ImGui::MenuItem("Add Object"))
+            {
+                TWeakObjectPtr<Scene> CurrentScene = SceneManager::Get().GetWeakSceneRef();
+                if (CurrentScene.IsValid())
+                {
+                    m_SelectedGameObject = CurrentScene.Get()->AddGameObject();
+                }
+            }
+
             ImGui::EndPopup();
         }
     }

@@ -1,7 +1,7 @@
 ﻿
 #include "Core/Utilities/Serialization/ObjectSerializer.h"
 #include "Core/Game/Scene/Scene.h"
-#include "../../../../Include/Core/Utilities/Serialization/Utilities/SerializerUtils.h"
+#include "Core/Utilities/Serialization/Utilities/SerializerUtils.h"
 #include "Core/Utilities/Serialization/Components/TransformSerializer.h"
 #include "Core/Utilities/Serialization/Utilities/ComponentsSerializer.h"
 #include "yaml-cpp/yaml.h"
@@ -35,8 +35,8 @@ namespace Mint::Core
 
         GameObject& DeserializedObjectRef = *DeserializedObject.Get();
 
-        uint64 ObjectID = SerializationUtils::ReadValueOrDefault<uint64>(InObjectNode, "Object");
-        DeserializedObject->SetID(ObjectID);
+        // uint64 ObjectID = SerializationUtils::ReadValueOrDefault<uint64>(InObjectNode, "Object");
+        // DeserializedObject->SetID(ObjectID);
 
         String ObjectName = SerializationUtils::ReadValueOrDefault<String>(InObjectNode, "Name");;
         DeserializedObject->SetName(ObjectName);

@@ -10,6 +10,7 @@ namespace Mint::Core
 
         m_SceneCameraObject.InitPlay();
         MarkObjectsPendingForInitGame();
+        ClearPendingQueues();
 
         for (const TUniquePtr<GameObject>& CurrentGameObject: m_SceneGameObjects)
         {
@@ -43,12 +44,6 @@ namespace Mint::Core
     {
         IGameLifecycle::Tick(InDeltaTime);
 
-        ResolvePendingInitComponents();
-        ResolvePendingInitObjects();
-
-        ResolvePendingStartComponents();
-        ResolvePendingStartObjects();
-
         for (const TUniquePtr<GameObject>& CurrentGameObject: m_SceneGameObjects)
         {
             GameObject* CurrentObject = CurrentGameObject.get();
@@ -73,9 +68,6 @@ namespace Mint::Core
                 CurrentObject->LateTick();
             }
         }
-
-        ResolvePendingDestroyComponents();
-        ResolvePendingDestroyObjects();
     }
 
     void Scene::EndPlay()
@@ -139,8 +131,7 @@ namespace Mint::Core
     {
         ILifecycle::PostUpdate();
 
-        ResolvePendingDestroyComponents();
-        ResolvePendingDestroyObjects();
+        ResolvePendingDestroy();
     }
 
     void Scene::Shutdown()
@@ -197,6 +188,15 @@ namespace Mint::Core
         m_PendingDestroyObjects.push(InObject);
 
         MT_LOG_INFO("Queued GameObject '{}' for Destroy", InObject.Get()->GetName());
+    }
+
+    void Scene::ResolvePendingInit()
+    {
+        ResolvePendingInitComponents();
+        ResolvePendingInitObjects();
+
+        ResolvePendingStartComponents();
+        ResolvePendingStartObjects();
     }
 
     void Scene::EnqueueComponentDestroy(const TWeakObjectPtr<IComponent>& InComponent)
@@ -296,6 +296,12 @@ namespace Mint::Core
 
             MT_LOG_INFO("Starting Component '{}'", ComponentToStart.Get()->GetComponentTypeName());
         }
+    }
+
+    void Scene::ResolvePendingDestroy()
+    {
+        ResolvePendingDestroyComponents();
+        ResolvePendingDestroyObjects();
     }
 
     void Scene::ResolvePendingDestroyObjects()
@@ -398,6 +404,18 @@ namespace Mint::Core
                 CurrentObject->SetState(LifecycleState::PendingInitGame);
             }
         }
+    }
+
+    void Scene::ClearPendingQueues()
+    {
+        ClearQueue(m_PendingGameInitComponents);
+        ClearQueue(m_PendingGameInitObjects);
+
+        ClearQueue(m_PendingGameStartObject);
+        ClearQueue(m_PendingGameStartComponents);
+
+        ClearQueue(m_PendingDestroyComponents);
+        ClearQueue(m_PendingDestroyObjects);
     }
 
     int32 Scene::FindGameObjectIndex(const TWeakObjectPtr<GameObject>& InGameObjectToFind)

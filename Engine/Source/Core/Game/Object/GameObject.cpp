@@ -176,7 +176,7 @@ namespace Mint::Core
 
     void GameObject::InformSceneOnComponentInit(IComponent* InComponentToInitialize)
     {
-        if (IsValidParentScene() && GetParentSceneRaw()->IsPlayLifecycleActive() && IsActive())
+        if (IsValidParentScene() && GetParentSceneRaw()->IsPlayLifecycleActive() && IsAlive())
         {
             GetParentSceneRaw()->EnqueueComponentInitialization(InComponentToInitialize);
         }

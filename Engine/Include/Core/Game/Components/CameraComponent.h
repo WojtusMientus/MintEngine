@@ -55,8 +55,7 @@ namespace Mint::Core
             NO_DISCARD FORCEINLINE uint32 GetPriority() const { return m_Priority; }
 
             void SetCameraEnabled(bool InIsEnabled);
-            NO_DISCARD FORCEINLINE bool IsCameraEnabled() const { return m_IsEnabled && !IsPendingDestroy() &&
-                (IsInitialized() || IsActive()); }
+            NO_DISCARD FORCEINLINE bool IsCameraEnabled() const { return m_IsEnabled && IsAlive(); }
             NO_DISCARD FORCEINLINE bool IsCameraEnabledRaw() const { return m_IsEnabled; }
 
 

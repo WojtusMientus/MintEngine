@@ -15,6 +15,7 @@ namespace Mint::Core
         String Path;
 
         static SceneMetaData MainScene;
+        static SceneMetaData StartScene;
         static SceneMetaData WinScene;
         static SceneMetaData LoseScene;
     };
@@ -26,17 +27,25 @@ namespace Mint::Core
         Paths::Scenes::Default,
     };
 
-    inline SceneMetaData SceneMetaData::WinScene = {
+    inline SceneMetaData SceneMetaData::StartScene = {
 
         2,
+        "Start Scene",
+        Paths::Scenes::Start,
+    };
+
+    inline SceneMetaData SceneMetaData::WinScene = {
+
+        3,
         "Win Scene",
         Paths::Scenes::Win,
     };
 
     inline SceneMetaData SceneMetaData::LoseScene = {
 
-        3,
+        4,
         "Lose Scene",
         Paths::Scenes::Lose,
     };
+
 }

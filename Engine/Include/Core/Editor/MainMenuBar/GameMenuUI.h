@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Core/Assets/Scenes/Management/SceneMetaData.h"
 #include "Core/Interfaces/EditorUI.h"
 #include "Core/Utilities/Core.h"
 
@@ -20,6 +21,5 @@ namespace Mint::Core
 
             void DrawPlayMenuItem();
             void DrawStopMenuItem();
-
     };
 }
