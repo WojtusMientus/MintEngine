@@ -8,12 +8,7 @@
 #include "imgui_internal.h"
 #include "Core/Editor/Drawers/Utility/ComponentsDrawer.h"
 #include "Core/Game/Components/RotatingComponent.h"
-#include "Core/Requirements/Components/DestroySceneSwitchingComponent.h"
-#include "Core/Requirements/Components/MovementComponent.h"
-#include "Core/Requirements/Components/PlayerBehaviorComponent.h"
-#include "Core/Requirements/Components/SphereColliderComponent.h"
-#include "Core/Requirements/Components/SplineMovementComponent.h"
-#include "Core/Requirements/Components/SplinePointComponent.h"
+
 
 
 namespace Mint::Core
@@ -137,15 +132,6 @@ namespace Mint::Core
             DrawAddComponentMenuEntry<DirectionalLightComponent>("Add Directional Light Component");
             DrawAddComponentMenuEntry<PointLightComponent>("Add Point Light Component");
             DrawAddComponentMenuEntry<RotatingComponent>("Add Rotating Component");
-
-            ImGui::Separator();
-
-            DrawAddComponentMenuEntry<SplinePointComponent>("Add Spline Point Component");
-            DrawAddComponentMenuEntry<SphereColliderComponent>("Add Sphere Collider Component");
-            DrawAddComponentMenuEntry<MovementComponent>("Add Movement Component");
-            DrawAddComponentMenuEntry<SplineMovementComponent>("Add Spline Movement Component");
-            DrawAddComponentMenuEntry<DestroySceneSwitchingComponent>("Add Destroy/ChangeScene Component");
-            DrawAddComponentMenuEntry<PlayerBehaviorComponent>("Add Player Behavior Component");
 
             ImGui::EndPopup();
         }

@@ -1,13 +1,11 @@
 ﻿#pragma once
 
 #include "Core/Interfaces/ISubsystem.h"
-#include "Core/Requirements/Managers/SphereCollisionManager.h"
 #include "Core/Utilities/Core.h"
 
 
 namespace Mint::Core
 {
-    class SplineManager;
     class SceneRegistry;
     class EventQueue;
     class LightManager;
@@ -73,10 +71,5 @@ namespace Mint::Core
             TUniquePtr<EventQueue> m_EventQueue = nullptr;
 
             TUniquePtr<EditorManager> m_EditorUIManager = nullptr;
-
-
-            TUniquePtr<SplineManager> m_SplineManager = nullptr;
-            TUniquePtr<SphereCollisionManager> m_CollisionManager = nullptr;
-
     };
 }

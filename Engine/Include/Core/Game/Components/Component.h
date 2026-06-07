@@ -24,14 +24,6 @@ namespace Mint::Core
         PointLightComponent,
         RotatingComponent,
 
-        SplinePointComponent,
-        SphereColliderComponent,
-        MovementComponent,
-        SplineMovementComponent,
-        DestroySceneSwitchingComponent,
-        PlayerBehaviorComponent,
-        ProjectileLifetimeComponent,
-
         EditorCameraMovementComponent,
     };
 

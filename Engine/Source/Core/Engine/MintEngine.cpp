@@ -15,8 +15,6 @@
 #include "Core/Game/Scene/SceneManager.h"
 #include "Core/Renderer/Renderer.h"
 #include "Core/Renderer/Light/LightManager.h"
-#include "Core/Events/QueuedEvents/EventQueue.h"
-#include "Core/Requirements/Managers/SplineManager.h"
 
 
 namespace Mint::Core
@@ -61,11 +59,6 @@ namespace Mint::Core
 
         m_EditorUIManager = std::make_unique<EditorManager>();
 
-
-
-        m_SplineManager = std::make_unique<SplineManager>();
-        m_CollisionManager = std::make_unique<SphereCollisionManager>();
-
         MT_LOG_INFO_RAW("---------------- INIT ----------------");
 
         m_Window->Init();
@@ -91,10 +84,6 @@ namespace Mint::Core
         m_EventQueue->Init();
 
         m_EditorUIManager->Init();
-
-
-        m_SplineManager->Init();
-        m_CollisionManager->Init();
     }
 
     void MintEngine::PostInit()
@@ -126,11 +115,6 @@ namespace Mint::Core
 
         m_EditorUIManager->PostInit();
 
-
-        m_SplineManager->PostInit();
-        m_CollisionManager->PostInit();
-
-
         BindCallbacks();
     }
 
@@ -160,10 +144,6 @@ namespace Mint::Core
     void MintEngine::Shutdown()
     {
         MT_LOG_INFO_RAW("---------------- SHUTDOWN ----------------");
-
-        m_CollisionManager->Shutdown();
-        m_SplineManager->Shutdown();
-
 
         m_EditorUIManager->Shutdown();
 

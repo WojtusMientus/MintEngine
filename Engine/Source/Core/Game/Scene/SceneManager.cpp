@@ -3,7 +3,6 @@
 #include "Core/Assets/Scenes/Management/SceneMetaData.h"
 #include "Core/Assets/Scenes/Management/SceneRegistry.h"
 #include "Core/Game/Utility/GameDelegates.h"
-#include "Core/Requirements/Managers/SphereCollisionManager.h"
 #include "Core/Utilities/Serialization/SceneSerializer.h"
 
 
@@ -63,8 +62,6 @@ namespace Mint::Core
 
             CurrentScene.Tick(InDeltaTime);
             CurrentScene.LateTick();
-
-            SphereCollisionManager::Get().Update(InDeltaTime);
 
             CurrentScene.ResolvePendingDestroy();
         }

@@ -10,17 +10,6 @@
 #include "Core/Game/Components/Light/DirectionalLightComponent.h"
 #include "Core/Game/Components/Light/PointLightComponent.h"
 #include "Core/Game/Components/RotatingComponent.h"
-#include "Core/Requirements/Components/DestroySceneSwitchingComponent.h"
-#include "Core/Requirements/Components/MovementComponent.h"
-#include "Core/Requirements/Components/PlayerBehaviorComponent.h"
-#include "Core/Requirements/Components/SplineMovementComponent.h"
-#include "Core/Requirements/Components/SplinePointComponent.h"
-#include "Core/Requirements/Serializers/DestroySceneSwitchingComponentSerializer.h"
-#include "Core/Requirements/Serializers/MovementComponentSerializer.h"
-#include "Core/Requirements/Serializers/PlayerBehaviorComponentSerializer.h"
-#include "Core/Requirements/Serializers/SphereColliderComponentSerializer.h"
-#include "Core/Requirements/Serializers/SplineMovementComponentSerializer.h"
-#include "Core/Requirements/Serializers/SplinePointComponentSerializer.h"
 #include "Core/Utilities/ConversionUtils.h"
 #include "Core/Utilities/Serialization/Components/CameraComponentSerializer.h"
 
@@ -131,50 +120,6 @@ namespace Mint::Core
                 &ComponentsSerializer::DeserializeComponentInternalTemplate<RotatingComponent, &RotatingComponentSerializer::Deserialize>,
             }
         },
-
-
-        {
-            ComponentType::SplinePointComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<SplinePointComponent, &SplinePointComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<SplinePointComponent, &SplinePointComponentSerializer::Deserialize>,
-            }
-        },
-        {
-            ComponentType::SphereColliderComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<SphereColliderComponent, &SphereColliderComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<SphereColliderComponent, &SphereColliderComponentSerializer::Deserialize>,
-            }
-        },
-        {
-            ComponentType::MovementComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<MovementComponent, &MovementComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<MovementComponent, &MovementComponentSerializer::Deserialize>,
-            }
-        },
-        {
-            ComponentType::SplineMovementComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<SplineMovementComponent, &SplineMovementComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<SplineMovementComponent, &SplineMovementComponentSerializer::Deserialize>,
-            }
-        },
-        {
-            ComponentType::DestroySceneSwitchingComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<DestroySceneSwitchingComponent, &DestroySceneSwitchingComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<DestroySceneSwitchingComponent, &DestroySceneSwitchingComponentSerializer::Deserialize>,
-            }
-        },
-        {
-            ComponentType::PlayerBehaviorComponent,
-            {
-                &ComponentsSerializer::SerializeComponentInternalTemplate<PlayerBehaviorComponent, &PlayerBehaviorComponentSerializer::Serialize>,
-                &ComponentsSerializer::DeserializeComponentInternalTemplate<PlayerBehaviorComponent, &PlayerBehaviorComponentSerializer::Deserialize>,
-            }
-        }
     };
 
 }
